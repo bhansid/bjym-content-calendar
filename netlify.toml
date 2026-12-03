@@ -4,3 +4,21 @@
 
 [functions]
   node_bundler = "esbuild"
+
+# arunprabhat.space opens the join page
+[[redirects]]
+  from = "https://arunprabhat.space/"
+  to = "/join/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.arunprabhat.space/*"
+  to = "https://arunprabhat.space/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/join"
+  to = "/join/"
+  status = 301

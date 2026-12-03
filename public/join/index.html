@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>अरुण प्रभात – जुड़िए, अपनी बात कहिए</title>
+<meta name="description" content="अरुण प्रभात से जुड़िए – अपनी जानकारी भरें और अपनी बात कहिए।">
+<meta name="theme-color" content="#ea580c">
+<meta property="og:title" content="अरुण प्रभात – जुड़िए, अपनी बात कहिए">
+<meta property="og:description" content="अपनी जानकारी भरें और अरुण प्रभात की टीम से जुड़िए।">
+<meta property="og:image" content="https://arunprabhat.space/join/icon-512.jpg">
+<meta property="og:type" content="website">
+<link rel="icon" href="/join/icon-192.png">
+<link rel="apple-touch-icon" href="/join/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f5f3ef; --card:#fff; --line:#ebe6de; --field:#f8f6f2; --ink:#1c1917; --muted:#6b6560;
+    --accent:#b54a22; --accent-d:#9a3d1b;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans Devanagari",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+  .hero{background:linear-gradient(115deg,#d9612a 0%,#e1812f 45%,#e9a23b 100%);padding:16px 20px 64px;text-align:center;color:#fff}
+  .avatar{width:112px;height:112px;border-radius:50%;object-fit:cover;border:5px solid #fbe4d4;box-shadow:0 6px 20px rgba(0,0,0,.18);display:block;margin:6px auto 12px;background:#fbd5c0}
+  .hero h1{font-family:"Tiro Devanagari Hindi",serif;font-weight:400;font-size:36px;line-height:1.15;margin:0}
+  .hero p{margin:6px 0 0;font-size:15.5px;opacity:.95}
+  .wrap{max-width:460px;margin:-1px auto 0;padding:0 16px 28px;position:relative}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 2px 12px rgba(60,40,20,.05);padding:18px 18px 20px;margin-bottom:16px}
+  .card h2{font-size:17px;font-weight:800;margin:0 0 10px}
+  .note{color:var(--muted);font-size:13.5px;margin:-4px 0 14px}
+  .social{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+  .social a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;height:76px;border-radius:14px;color:#fff;text-decoration:none;font-weight:700;font-size:13.5px;font-family:"Noto Sans Devanagari",system-ui,sans-serif;transition:transform .12s,filter .12s}
+  .social a:hover{filter:brightness(1.06);transform:translateY(-1px)}
+  .social svg{width:24px;height:24px;fill:#fff}
+  .fb{background:#3b76e8}
+  .ig{background:linear-gradient(135deg,#e0813f 0%,#d43d77 50%,#8d3fae 100%)}
+  .x{background:#111}
+  label{display:block;font-weight:700;font-size:14.5px;margin:14px 0 6px}
+  label .opt{font-weight:400;font-size:12.5px;color:var(--muted)}
+  input,select,textarea{width:100%;font:inherit;font-size:15px;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:12px;padding:12px 14px;outline:none;appearance:none;-webkit-appearance:none}
+  input::placeholder,textarea::placeholder{color:#8f8780}
+  input:focus,select:focus,textarea:focus{border-color:#e1812f;box-shadow:0 0 0 3px rgba(225,129,47,.18);background:#fff}
+  select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23333' stroke-width='1.6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+  input[type=date]{min-height:48px}
+  textarea{min-height:96px;resize:vertical}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .row label{margin-top:14px}
+  .consent{display:flex;gap:8px;align-items:flex-start;font-weight:400;font-size:13px;color:var(--muted);margin:14px 0 0}
+  .consent input{width:18px;height:18px;margin:2px 0 0;flex:none;accent-color:var(--accent);appearance:auto;-webkit-appearance:auto;padding:0}
+  .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+  button{width:100%;margin-top:16px;background:var(--accent);color:#fff;border:none;border-radius:14px;height:50px;font:inherit;font-size:17px;font-weight:800;cursor:pointer}
+  button:hover{background:var(--accent-d)}
+  button[disabled]{opacity:.65;cursor:wait}
+  .msg{margin-top:12px;font-size:14px;min-height:20px;text-align:center}
+  .msg.err{color:#b91c1c}
+  .done{text-align:center;padding:18px 6px}
+  .done .tick{width:56px;height:56px;border-radius:50%;background:#ecfdf3;color:#15803d;font-size:30px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px}
+  .done h3{margin:0 0 6px;font-size:19px}
+  .done p{margin:0;color:var(--muted);font-size:14.5px}
+  footer{text-align:center;color:var(--muted);font-size:14px;padding:6px 0 26px}
+  .err-field{border-color:#dc2626!important}
+  @media (min-width:700px){
+    .hero{padding-top:22px;padding-bottom:72px}
+    .avatar{width:100px;height:100px}
+    .hero h1{font-size:34px}
+  }
+</style>
+</head>
+<body>
+  <header class="hero">
+    <img class="avatar" src="/join/arun.jpg" alt="अरुण प्रभात" width="112" height="112">
+    <h1>अरुण प्रभात</h1>
+    <p>जुड़िए, अपनी बात कहिए</p>
+  </header>
+
+  <main class="wrap">
+    <section class="card">
+      <h2>सोशल मीडिया पर फ़ॉलो करें</h2>
+      <div class="social">
+        <a class="fb" href="https://www.facebook.com/arunprabhat.singhjamwal/" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H7.9v3h2.6V21h3z"/></svg>
+          Facebook
+        </a>
+        <a class="ig" href="https://www.instagram.com/iarunprabhat/" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7.2A4.8 4.8 0 1 0 12 16.8 4.8 4.8 0 0 0 12 7.2zm0 7.9a3.1 3.1 0 1 1 0-6.2 3.1 3.1 0 0 1 0 6.2zM17.1 5.8a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zM21 7.4c-.1-1.6-.4-3-1.6-4.1C18.3 2.1 16.9 1.8 15.3 1.7 13.7 1.6 10.3 1.6 8.7 1.7 7.1 1.8 5.7 2.1 4.6 3.3 3.4 4.4 3.1 5.8 3 7.4c-.1 1.6-.1 6 0 7.6.1 1.6.4 3 1.6 4.1 1.1 1.2 2.5 1.5 4.1 1.6 1.6.1 5 .1 6.6 0 1.6-.1 3-.4 4.1-1.6 1.2-1.1 1.5-2.5 1.6-4.1.1-1.6.1-6 0-7.6zm-2 9.4c-.3.9-1 1.6-1.9 1.9-1.3.5-4.4.4-5.1.4s-3.8.1-5.1-.4c-.9-.3-1.6-1-1.9-1.9-.5-1.3-.4-4.4-.4-5.1s-.1-3.8.4-5.1c.3-.9 1-1.6 1.9-1.9C8.2 4.2 11.3 4.3 12 4.3s3.8-.1 5.1.4c.9.3 1.6 1 1.9 1.9.5 1.3.4 4.4.4 5.1s.1 3.8-.4 5.1z"/></svg>
+          Instagram
+        </a>
+        <a class="x" href="https://x.com/IArunPrabhat" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8L17.8 3zm-1.1 16.2h1.7L7.4 4.7H5.5l11.2 14.5z"/></svg>
+          X (Twitter)
+        </a>
+      </div>
+    </section>
+
+    <section class="card" id="formCard">
+      <h2>अपनी जानकारी भरें</h2>
+      <p class="note">आपकी जानकारी सिर्फ़ अरुण प्रभात की टीम के पास रहेगी।</p>
+      <form id="joinForm" novalidate>
+        <label for="name">नाम *</label>
+        <input id="name" name="name" autocomplete="name" required maxlength="80">
+
+        <label for="mobile">मोबाइल नंबर *</label>
+        <input id="mobile" name="mobile" type="tel" inputmode="numeric" placeholder="10 अंकों का नंबर" maxlength="10" required autocomplete="tel-national">
+
+        <label for="dob">जन्मतिथि *</label>
+        <input id="dob" name="dob" type="date" required>
+
+        <label for="current">वर्तमान दायित्व</label>
+        <input id="current" name="current" placeholder="जैसे: मंडल अध्यक्ष" maxlength="120">
+
+        <label for="previous">पूर्व दायित्व</label>
+        <input id="previous" name="previous" placeholder="जैसे: छात्रसंघ अध्यक्ष 2010-2012" maxlength="160">
+
+        <div class="row">
+          <div>
+            <label for="district">ज़िला</label>
+            <select id="district" name="district">
+              <option value="">ज़िला चुनें</option>
+              <optgroup label="जम्मू संभाग">
+                <option>जम्मू</option><option>सांबा</option><option>कठुआ</option><option>उधमपुर</option><option>रियासी</option>
+                <option>डोडा</option><option>किश्तवाड़</option><option>रामबन</option><option>राजौरी</option><option>पुंछ</option>
+              </optgroup>
+              <optgroup label="कश्मीर संभाग">
+                <option>श्रीनगर</option><option>बडगाम</option><option>गांदरबल</option><option>अनंतनाग</option><option>कुलगाम</option>
+                <option>पुलवामा</option><option>शोपियां</option><option>बारामूला</option><option>बांदीपोरा</option><option>कुपवाड़ा</option>
+              </optgroup>
+            </select>
+          </div>
+          <div>
+            <label for="assembly">विधानसभा</label>
+            <input id="assembly" name="assembly" placeholder="विधानसभा का नाम" maxlength="80">
+          </div>
+        </div>
+
+        <label for="message">सुझाव / प्रश्न <span class="opt">(वैकल्पिक)</span></label>
+        <textarea id="message" name="message" placeholder="आप कुछ कहना या पूछना चाहते हैं तो यहाँ लिखें" maxlength="1000"></textarea>
+
+        <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+
+        <label class="consent"><input type="checkbox" id="consent" required> मैं अपनी जानकारी अरुण प्रभात की टीम के साथ साझा करने की सहमति देता/देती हूँ।</label>
+
+        <button type="submit" id="send">भेजें</button>
+        <div class="msg" id="msg" role="status" aria-live="polite"></div>
+      </form>
+    </section>
+
+    <footer>अरुण प्रभात</footer>
+  </main>
+
+<script>
+(() => {
+  const f = document.getElementById("joinForm"), msg = document.getElementById("msg"), btn = document.getElementById("send");
+  const mob = f.mobile;
+  mob.addEventListener("input", () => { mob.value = mob.value.replace(/\D/g, "").slice(0, 10); });
+  // don't allow future dates or impossible ages
+  const today = new Date(); f.dob.max = today.toISOString().slice(0, 10); f.dob.min = "1930-01-01";
+  const say = (t, err) => { msg.textContent = t; msg.className = "msg" + (err ? " err" : ""); };
+  const mark = (el, bad) => el.classList.toggle("err-field", !!bad);
+
+  f.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const name = f.name.value.trim(), mobile = mob.value.trim(), dob = f.dob.value;
+    mark(f.name, !name); mark(mob, !/^[6-9]\d{9}$/.test(mobile)); mark(f.dob, !dob);
+    if (!name) return say("कृपया अपना नाम लिखें।", true);
+    if (!/^[6-9]\d{9}$/.test(mobile)) return say("कृपया सही 10 अंकों का मोबाइल नंबर लिखें।", true);
+    if (!dob) return say("कृपया अपनी जन्मतिथि चुनें।", true);
+    if (!document.getElementById("consent").checked) return say("कृपया सहमति वाले बॉक्स पर टिक करें।", true);
+
+    btn.disabled = true; btn.textContent = "भेजा जा रहा है…"; say("");
+    const params = new URLSearchParams(location.search);
+    const data = {
+      name, mobile, dob,
+      current: f.current.value.trim(), previous: f.previous.value.trim(),
+      district: f.district.value, assembly: f.assembly.value.trim(), message: f.message.value.trim(),
+      website: f.website.value,
+      source: params.get("src") || params.get("utm_source") || document.referrer || "direct",
+    };
+    try {
+      const r = await fetch("/api/join", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.ok) throw new Error(j.error || "failed");
+      document.getElementById("formCard").innerHTML =
+        `<div class="done"><div class="tick">✓</div><h3>धन्यवाद, ${name.replace(/[<>&"]/g, "")} जी!</h3><p>आपकी जानकारी हमें मिल गई है। अरुण प्रभात की टीम जल्द आपसे संपर्क करेगी।</p></div>`;
+      window.scrollTo({ top: document.getElementById("formCard").offsetTop - 20, behavior: "smooth" });
+    } catch (err) {
+      btn.disabled = false; btn.textContent = "भेजें";
+      say("माफ़ कीजिए, अभी जानकारी नहीं भेजी जा सकी। कृपया थोड़ी देर में फिर कोशिश करें।", true);
+    }
+  });
+})();
+</script>
+</body>
+</html>
