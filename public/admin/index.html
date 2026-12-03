@@ -43,7 +43,7 @@
 </style>
 </head>
 <body>
-<div class="top"><img src="/join/arun.jpg" alt=""><b>Team panel</b><span class="sp"></span><a href="/samvad/" target="_blank">Samvad ↗</a><a href="/karyakarta/" target="_blank">Karyakarta ↗</a></div>
+<div class="top"><img src="/join/arun.jpg" alt=""><b>Team panel</b><span class="sp"></span><a href="/samvad/" target="_blank">Open public page ↗</a></div>
 
 <section class="card login" id="login" hidden>
   <h2>Log in</h2>
@@ -95,8 +95,8 @@
       <div>${q.fid ? `<video src="${videoUrl(q.fid)}" controls playsinline preload="metadata"></video>` : `<div class="noimg">Text question</div>`}</div>
       <div>
         <h3>${esc(q.name)}${q.group ? ` <span style="font-weight:500;color:var(--muted)">& group${q.groupSize ? " of " + esc(q.groupSize) : ""}</span>` : ""}<span class="pill ${q.status}">${q.status}</span></h3>
-        <div class="meta">${[q.place, q.district, q.topic].filter(Boolean).map(esc).join(" · ")} · ${fmt(q.at)}</div>
-        <div class="contact">${wa(q.mobile)}</div>
+        <div class="meta">${[q.place, q.assembly && q.assembly + " (Vidhan Sabha)", q.district, q.topic].filter(Boolean).map(esc).join(" · ")} · ${fmt(q.at)}</div>
+        <div class="contact">${wa(q.mobile)}${q.lat != null ? `<a href="https://www.google.com/maps?q=${q.lat},${q.lng}" target="_blank" rel="noopener">📍 Location${q.acc ? " (±" + q.acc + " m)" : ""}</a>` : ""}</div>
         ${q.text ? `<p class="txt">${esc(q.text)}</p>` : ""}
         <div class="acts">
           ${q.status !== "approved" && q.status !== "answered" ? `<button class="btn small ok" data-a="q-approve">✓ Approve (show publicly)</button>` : ""}
@@ -124,7 +124,7 @@
       <div>${k.photo ? `<img class="ph" src="${fileUrl(k.photo)}" alt="">` : `<div class="noimg">No photo</div>`}</div>
       <div>
         <h3>${esc(k.name)}<span class="pill ${k.status}">${k.status}</span></h3>
-        <div class="meta">${[k.role, k.mandal && k.mandal + " Mandal", k.district].filter(Boolean).map(esc).join(" · ")} · ${fmt(k.at)}</div>
+        <div class="meta">${[k.role, k.mandal && k.mandal + " Mandal", k.assembly && k.assembly + " (Vidhan Sabha)", k.district].filter(Boolean).map(esc).join(" · ")} · ${fmt(k.at)}</div>
         <div class="contact">${wa(k.mobile)}</div>
         <div class="meta">${k.self ? "Self-nominated" : `Nominated by ${esc(k.by || "—")} ${k.byMobile ? "(" + esc(k.byMobile) + ")" : ""}`}</div>
         <p class="txt">${esc(k.story)}</p>

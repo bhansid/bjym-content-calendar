@@ -22,12 +22,12 @@ async function setPublic(fid, on) {
   m.public = !!on; await media().setJSON(`${fid}/meta`, m);
 }
 function pub(q) { // fields safe to show on the public wall (no phone numbers)
-  return { id: q.id, name: q.name, district: q.district, place: q.place, group: q.group, groupSize: q.groupSize,
+  return { id: q.id, name: q.name, district: q.district, assembly: q.assembly || "", place: q.place, group: q.group, groupSize: q.groupSize,
     topic: q.topic, text: q.text, video: q.fid || "", at: q.at,
     answer: q.status === "answered" ? { video: q.answerFid || "", link: q.answerLink || "", text: q.answerText || "", at: q.answeredAt } : null };
 }
 function pubK(k) {
-  return { id: k.id, name: k.name, district: k.district, mandal: k.mandal, role: k.role, story: k.featuredStory || k.story,
+  return { id: k.id, name: k.name, district: k.district, assembly: k.assembly || "", mandal: k.mandal, role: k.role, story: k.featuredStory || k.story,
     photo: k.photo || "", week: k.week || "" };
 }
 
@@ -116,10 +116,13 @@ export default async (req) => {
         if (d.website) return json({ ok: true });
         const q = {
           name: clip(d.name, 80), mobile: clip(d.mobile, 10).replace(/\D/g, ""), district: clip(d.district, 40),
-          place: clip(d.place, 120), group: !!d.group, groupSize: clip(d.groupSize, 10), topic: clip(d.topic, 60),
+          assembly: clip(d.assembly, 80), place: clip(d.place, 120), group: !!d.group, groupSize: clip(d.groupSize, 10), topic: clip(d.topic, 60),
           text: clip(d.text, 600), fid: FID.test(d.fid || "") ? d.fid : "", status: "pending", at: new Date().toISOString(),
         };
+        const lat = +d.lat, lng = +d.lng;
+        if (d.lat !== "" && d.lat != null && isFinite(lat) && isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180) { q.lat = lat; q.lng = lng; q.acc = Math.round(+d.acc) || null; }
         if (!q.name || !/^[6-9]\d{9}$/.test(q.mobile)) return fail("Please enter your name and a valid mobile number");
+        if (!q.district || !q.assembly) return fail("Please enter your Zila and Vidhan Sabha");
         if (!q.fid && q.text.length < 5) return fail("Please record a video or type your question");
         if (q.fid) { const m = await meta(q.fid); if (!m?.done || m.kind !== "video" || d.token !== tok(q.fid)) return fail("Video upload not finished"); }
         const id = newId();
@@ -132,11 +135,11 @@ export default async (req) => {
         if (d.website) return json({ ok: true });
         const k = {
           name: clip(d.name, 80), mobile: clip(d.mobile, 10).replace(/\D/g, ""), district: clip(d.district, 40),
-          mandal: clip(d.mandal, 80), role: clip(d.role, 100), story: clip(d.story, 1500),
+          assembly: clip(d.assembly, 80), mandal: clip(d.mandal, 80), role: clip(d.role, 100), story: clip(d.story, 1500),
           photo: FID.test(d.photo || "") ? d.photo : "", by: clip(d.by, 80), byMobile: clip(d.byMobile, 10).replace(/\D/g, ""),
           self: !!d.self, status: "pending", at: new Date().toISOString(),
         };
-        if (!k.name || !/^[6-9]\d{9}$/.test(k.mobile) || !k.district) return fail("Please fill the karyakarta's name, mobile number and district");
+        if (!k.name || !/^[6-9]\d{9}$/.test(k.mobile) || !k.district || !k.assembly) return fail("Please fill the karyakarta's name, mobile number, Zila and Vidhan Sabha");
         if (k.story.length < 30) return fail("Please write at least a few lines about their work");
         if (k.photo) { const m = await meta(k.photo); if (!m?.done || m.kind !== "photo" || d.photoToken !== tok(k.photo)) return fail("Photo upload not finished"); }
         const id = newId();
@@ -149,7 +152,7 @@ export default async (req) => {
           .sort((x, y) => (y.answeredAt || y.at).localeCompare(x.answeredAt || x.at)).slice(0, 60).map(pub);
         const ks = (await listDocs("karyakarta")).map(({ id, data }) => ({ id, ...data }))
           .filter(k => k.status === "featured").sort((x, y) => (y.featuredAt || "").localeCompare(x.featuredAt || "")).map(pubK);
-        return json({ ok: true, questions: qs, karyakarta: ks }, 200, { "cache-control": "public, max-age=60" });
+        return json({ ok: true, questions: qs, karyakarta: ks }, 200, { "cache-control": "public, max-age=15" });
       }
 
       // ---------- team (logged in as editor) ----------
