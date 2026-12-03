@@ -117,6 +117,8 @@ async function linkPreview(url) {
       out.summary = metaTag(html, "og:description", "twitter:description", "description");
       out.source = out.source || metaTag(html, "og:site_name", "application-name") || host;
       out.imageUrl = out.imageUrl || metaTag(html, "og:image:secure_url", "og:image", "twitter:image", "twitter:image:src");
+      const icon = (html.match(/<link[^>]+rel=["'](?:apple-touch-icon(?:-precomposed)?)["'][^>]*>/i) || html.match(/<link[^>]+rel=["'](?:shortcut )?icon["'][^>]*>/i) || [""])[0];
+      out.logoUrl = decode((icon.match(/href=["']([^"']+)["']/i) || [])[1] || "");
       const d = metaTag(html, "article:published_time", "datePublished", "publish-date", "pubdate", "og:updated_time") || (html.match(/"datePublished"\s*:\s*"([^"]+)"/) || [])[1] || "";
       if (/^\d{4}-\d{2}-\d{2}/.test(d)) out.date = d.slice(0, 10);
       if (!out.source || out.source === host) out.source = out.source || host;
@@ -124,20 +126,30 @@ async function linkPreview(url) {
   }
   if (/instagram|facebook|fb\.watch|x\.com|twitter/.test(host) || yt) out.type = yt ? "TV" : "Digital";
   if (out.imageUrl) { try { out.imageUrl = new URL(out.imageUrl, url).href; } catch (_) {} out.image = await storeImage(out.imageUrl); }
+  if (out.logoUrl && !yt) { try { out.logo = await storeImage(new URL(out.logoUrl, url).href); } catch (_) {} }
   out.title = out.title.slice(0, 200); out.summary = out.summary.slice(0, 600);
   return out;
 }
 
 // First run: load the starting news list. Afterwards, fill missing pictures/dates from each link in the background.
 async function ensureNewsSeed() {
-  const flags = await listDocs("flags");
-  if (flags.some(f => f.id === "newsSeeded")) return;
-  let first = false;
-  await mutate("flags", docs => { if (!docs.newsSeeded) { docs.newsSeeded = { at: new Date().toISOString() }; first = true; } });
-  if (!first) return;
+  const flags = Object.fromEntries((await listDocs("flags")).map(({ id, data }) => [id, data]));
+  const done = new Set(flags.newsSeedLinks?.links || []);
+  if (NEWS_SEED.every(n => done.has(n.link))) return;
+  const news = await listDocs("news");
+  if (flags.newsSeeded && !flags.newsSeedLinks) news.forEach(({ data }) => data.link && done.add(data.link)); // first version already seeded these
+  const add = NEWS_SEED.filter(n => !done.has(n.link));
+  if (!add.length && flags.newsSeedLinks) return;
+  let mine = false;
+  await mutate("flags", docs => {
+    const cur = new Set(docs.newsSeedLinks?.links || []);
+    if (add.every(n => cur.has(n.link)) && docs.newsSeedLinks) return;
+    docs.newsSeedLinks = { links: [...new Set([...cur, ...done, ...add.map(n => n.link)])] }; mine = true;
+  });
+  if (!mine || !add.length) return;
   const base = Date.now();
   await mutate("news", docs => {
-    NEWS_SEED.forEach((n, i) => { docs["seed" + i] = { ...n, image: "", status: "published", needsPreview: true, tries: 0, at: new Date(base - i * 1000).toISOString() }; });
+    add.forEach((n, i) => { docs["s" + createHmac("sha1", "x").update(n.link).digest("hex").slice(0, 12)] = { ...n, image: "", status: "published", needsPreview: true, tries: 0, at: new Date(base - i * 1000).toISOString() }; });
   });
 }
 async function fillPreviews(limit = 3) {
@@ -150,6 +162,7 @@ async function fillPreviews(limit = 3) {
       n.tries = (n.tries || 0) + 1;
       if (pv) {
         if (pv.image && (!n.image || n.force)) n.image = pv.image;
+        if (pv.logo && !n.logo) n.logo = pv.logo;
         if (pv.date && (!n.date || n.force)) n.date = pv.date;
         if (!n.title && pv.title) n.title = pv.title;
         if (!n.summary && pv.summary) n.summary = pv.summary;
@@ -158,6 +171,7 @@ async function fillPreviews(limit = 3) {
       if ((n.image && n.date) || n.tries >= 3) n.needsPreview = false;
     });
     if (pv?.image) await setPublic(pv.image, true);
+    if (pv?.logo) await setPublic(pv.logo, true);
   }));
 }
 
@@ -226,6 +240,12 @@ export default async (req, context) => {
         await mutate("samvad", docs => { docs[id] = q; });
         return json({ ok: true });
       }
+      case "fill": {
+        if (req.method !== "POST") return fail("method", 405);
+        await fillPreviews(4);
+        const left = (await listDocs("news")).filter(({ data }) => data.status === "published" && data.needsPreview && (data.tries || 0) < 3).length;
+        return json({ ok: true, left });
+      }
       case "wall": {
         await ensureNewsSeed();
         const qs = (await listDocs("samvad")).map(({ id, data }) => ({ id, ...data }))
@@ -234,7 +254,7 @@ export default async (req, context) => {
           .filter(k => k.status === "featured").sort((x, y) => (y.featuredAt || "").localeCompare(x.featuredAt || "")).map(pubK);
         const ns = (await listDocs("news")).map(({ id, data }) => ({ id, ...data })).filter(n => n.status === "published")
           .sort((x, y) => (y.date || "").localeCompare(x.date || "") || y.at.localeCompare(x.at))
-          .map(n => ({ id: n.id, title: n.title, source: n.source, type: n.type, date: n.date, link: n.link, summary: n.summary, image: n.image || "" }));
+          .map(n => ({ id: n.id, title: n.title, source: n.source, type: n.type, date: n.date, link: n.link, summary: n.summary, image: n.image || "", logo: n.logo || "", pending: !!(n.needsPreview && (n.tries || 0) < 3) }));
         const pending = (await listDocs("news")).some(({ data }) => data.needsPreview && (data.tries || 0) < 3);
         if (pending && context?.waitUntil) context.waitUntil(fillPreviews(3).catch(e => console.error("previews", e)));
         return json({ ok: true, questions: qs, karyakarta: ks, news: ns }, 200, { "cache-control": "public, max-age=15" });

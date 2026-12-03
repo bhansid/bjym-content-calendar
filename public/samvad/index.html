@@ -166,6 +166,10 @@
   .ncard:hover{transform:translateY(-3px);box-shadow:0 2px 0 #e3dccf,0 14px 24px rgba(60,40,20,.14)}
   .ncard .im{position:relative;aspect-ratio:16/10;background:#e9e2d5;overflow:hidden}
   .ncard .im img{width:100%;height:100%;object-fit:cover;display:block}
+  .ncard .im .lg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#fff;padding:14px;text-align:center;border-bottom:1px solid #eee7da}
+  .ncard .im .lg img{width:auto;height:auto;max-width:46%;max-height:52%;object-fit:contain}
+  .ncard .im .lg .ic{font-size:30px}
+  .ncard .im .lg b{font-size:13px;font-weight:800;color:#44403c;letter-spacing:.02em}
   .ncard .im .ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px;text-align:center;background:linear-gradient(135deg,#efe6d6,#e2d6c1);color:#5b4636}
   .ncard .im .ph b{font-family:"Tiro Devanagari Hindi",serif;font-weight:400;font-size:21px;line-height:1.1}
   .ncard .im .ph span{font-size:28px}
@@ -570,6 +574,12 @@
   const ndate = (d) => d ? new Date(d + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "";
   const ICON = { TV: "📺", Digital: "🌐", Print: "🗞️" };
   const TYPE = { TV: "TV / Video", Digital: "Online", Print: "Print" };
+  const hostOf = (u) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (_) { return ""; } };
+  function logoBox(n) {
+    const h = hostOf(n.link);
+    const src = n.logo ? fileUrl(n.logo) : h ? `https://www.google.com/s2/favicons?domain=${encodeURIComponent(h)}&sz=256` : "";
+    return `${src ? `<img src="${src}" alt="" onerror="this.remove()">` : `<span class="ic">${ICON[n.type] || "🗞️"}</span>`}<b>${esc(n.source || h || "News")}</b>`;
+  }
   function renderNews() {
     const list = news.filter(n => !nType || n.type === nType);
     $("ncount").textContent = `${news.length} stor${news.length === 1 ? "y" : "ies"}`;
@@ -577,7 +587,7 @@
     $("newsList").innerHTML = list.map(n => {
       const vid = !!embedFor(n.link);
       return `<article class="ncard" data-id="${esc(n.id)}">
-        <div class="im">${n.image ? `<img src="${fileUrl(n.image)}" alt="" loading="lazy">` : `<div class="ph"><span>${ICON[n.type] || "🗞️"}</span><b>${esc(n.source || "News")}</b></div>`}
+        <div class="im">${n.image ? `<img src="${fileUrl(n.image)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'lg',innerHTML:this.dataset.lg}))" data-lg="${esc(logoBox(n))}">` : `<div class="lg">${logoBox(n)}</div>`}
           <span class="typ">${TYPE[n.type] || "News"}</span>${vid ? `<div class="pl"><i></i></div>` : ""}</div>
         <div class="bd"><div class="src">${esc(n.source || "")} <span>${n.date ? "· " + esc(ndate(n.date)) : ""}</span></div>
           <h4>${esc(n.title)}</h4>${n.summary ? `<p>${esc(n.summary)}</p>` : ""}</div>
@@ -619,10 +629,20 @@
 
   show(pane);
 
+  async function fetchPictures(round = 0) {
+    try {
+      const r = await (await fetch("/api/samvad?a=fill", { method: "POST" })).json();
+      const j = await (await fetch("/api/samvad?a=wall&t=" + Date.now())).json();
+      news = j.news || news; renderNews();
+      if (r.left > 0 && round < 8) setTimeout(() => fetchPictures(round + 1), 500);
+    } catch (_) {}
+  }
+
   // ================= load =================
   fetch("/api/samvad?a=wall").then(r => r.json()).then(j => {
     items = j.questions || []; renderWall();
     news = j.news || []; renderNews();
+    if (news.some(n => n.pending)) fetchPictures();
     const ks = j.karyakarta || [];
     if (!ks.length) $("featCard").innerHTML = `<h2>Coming soon 🏅</h2><p class="note" style="margin:0">Every week Arun Prabhat personally picks one karyakarta whose work on the ground stands out. The first one will be announced here soon.</p>`;
     else {
