@@ -21,10 +21,15 @@ async function setPublic(fid, on) {
   const m = await meta(fid); if (!m) return;
   m.public = !!on; await media().setJSON(`${fid}/meta`, m);
 }
-function pub(q) { // fields safe to show on the public wall (no phone numbers)
-  return { id: q.id, name: q.name, district: q.district, assembly: q.assembly || "", place: q.place, group: q.group, groupSize: q.groupSize,
-    topic: q.topic, text: q.text, video: q.fid || "", at: q.at,
-    answer: q.status === "answered" ? { video: q.answerFid || "", link: q.answerLink || "", text: q.answerText || "", at: q.answeredAt } : null };
+const LIVE = (q) => q.status === "live" || q.status === "approved" || q.status === "answered";
+const STAGES = ["received", "review", "working", "resolved"];
+function pub(q) { // what the public wall may show: no names, no phone numbers
+  const showVideo = q.feature && q.fid;
+  return { id: q.id, district: q.district, assembly: q.assembly || "", place: q.place || "", group: !!q.group, groupSize: q.groupSize || "",
+    topic: q.topic || "", title: q.summary || (q.feature ? q.text : "") || "", stage: q.stage || "received",
+    assignee: q.assignee || "", update: q.update || "", updatedAt: q.updatedAt || q.at, at: q.at,
+    video: showVideo ? q.fid : "",
+    answer: (q.answerFid || q.answerLink || q.answerText) ? { video: q.answerFid || "", link: q.answerLink || "", text: q.answerText || "" } : null };
 }
 function pubK(k) {
   return { id: k.id, name: k.name, district: k.district, assembly: k.assembly || "", mandal: k.mandal, role: k.role, story: k.featuredStory || k.story,
@@ -62,6 +67,64 @@ async function serve(req, fid, admin) {
     "cache-control": m.public ? "public, max-age=86400" : "private, no-store" };
   if (status === 206) h["content-range"] = `bytes ${start}-${end}/${size}`;
   return new Response(body, { status, headers: h });
+}
+
+
+// ---------- link preview (news) ----------
+const UA = "Mozilla/5.0 (compatible; facebookexternalhit/1.1; +http://www.facebook.com/externalhit_uatext.php)";
+const ytId = (u) => (u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|live\/|embed\/))([\w-]{11})/) || [])[1];
+const decode = (t) => String(t || "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+  .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16))).trim();
+function metaTag(html, ...names) {
+  for (const n of names) {
+    const re1 = new RegExp(`<meta[^>]+(?:property|name|itemprop)=["']${n}["'][^>]*content=["']([^"']*)["']`, "i");
+    const re2 = new RegExp(`<meta[^>]+content=["']([^"']*)["'][^>]*(?:property|name|itemprop)=["']${n}["']`, "i");
+    const m = html.match(re1) || html.match(re2);
+    if (m && m[1]) return decode(m[1]);
+  }
+  return "";
+}
+async function storeImage(url) {
+  try {
+    const r = await fetch(url, { headers: { "user-agent": UA }, redirect: "follow", signal: AbortSignal.timeout(8000) });
+    const type = (r.headers.get("content-type") || "").split(";")[0];
+    if (!r.ok || !type.startsWith("image/")) return "";
+    const buf = await r.arrayBuffer();
+    if (!buf.byteLength || buf.byteLength > LIMITS.photo) return "";
+    const fid = randomBytes(10).toString("hex"), chunks = Math.ceil(buf.byteLength / CHUNK);
+    for (let i = 0; i < chunks; i++) await media().set(`${fid}/${i}`, buf.slice(i * CHUNK, (i + 1) * CHUNK));
+    await media().setJSON(`${fid}/meta`, { kind: "photo", size: buf.byteLength, type, chunks, done: true, public: false, at: new Date().toISOString(), from: url });
+    return fid;
+  } catch (_) { return ""; }
+}
+async function linkPreview(url) {
+  const out = { link: url, title: "", source: "", summary: "", date: "", type: "Digital", image: "", imageUrl: "" };
+  const host = new URL(url).hostname.replace(/^www\.|^m\./, "");
+  out.source = { "youtube.com": "YouTube", "youtu.be": "YouTube", "instagram.com": "Instagram", "facebook.com": "Facebook", "fb.watch": "Facebook", "x.com": "X", "twitter.com": "X" }[host] || "";
+  const yt = ytId(url);
+  if (yt) {
+    out.type = "TV";
+    try { const o = await (await fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(url)}`, { signal: AbortSignal.timeout(8000) })).json();
+      out.title = o.title || ""; out.source = o.author_name || "YouTube"; } catch (_) {}
+    out.imageUrl = `https://i.ytimg.com/vi/${yt}/hqdefault.jpg`;
+  }
+  if (!yt || !out.title) {
+    try {
+      const r = await fetch(url, { headers: { "user-agent": UA, "accept-language": "en-IN,en;q=0.9,hi;q=0.8" }, redirect: "follow", signal: AbortSignal.timeout(9000) });
+      const html = (await r.text()).slice(0, 600000);
+      out.title = out.title || metaTag(html, "og:title", "twitter:title") || decode((html.match(/<title[^>]*>([^<]*)<\/title>/i) || [])[1]);
+      out.summary = metaTag(html, "og:description", "twitter:description", "description");
+      out.source = out.source || metaTag(html, "og:site_name", "application-name") || host;
+      out.imageUrl = out.imageUrl || metaTag(html, "og:image:secure_url", "og:image", "twitter:image", "twitter:image:src");
+      const d = metaTag(html, "article:published_time", "datePublished", "publish-date", "pubdate", "og:updated_time") || (html.match(/"datePublished"\s*:\s*"([^"]+)"/) || [])[1] || "";
+      if (/^\d{4}-\d{2}-\d{2}/.test(d)) out.date = d.slice(0, 10);
+      if (!out.source || out.source === host) out.source = out.source || host;
+    } catch (_) {}
+  }
+  if (/instagram|facebook|fb\.watch|x\.com|twitter/.test(host) || yt) out.type = yt ? "TV" : "Digital";
+  if (out.imageUrl) { try { out.imageUrl = new URL(out.imageUrl, url).href; } catch (_) {} out.image = await storeImage(out.imageUrl); }
+  out.title = out.title.slice(0, 200); out.summary = out.summary.slice(0, 600);
+  return out;
 }
 
 export default async (req) => {
@@ -117,7 +180,7 @@ export default async (req) => {
         const q = {
           name: clip(d.name, 80), mobile: clip(d.mobile, 10).replace(/\D/g, ""), district: clip(d.district, 40),
           assembly: clip(d.assembly, 80), place: clip(d.place, 120), group: !!d.group, groupSize: clip(d.groupSize, 10), topic: clip(d.topic, 60),
-          text: clip(d.text, 600), fid: FID.test(d.fid || "") ? d.fid : "", status: "pending", at: new Date().toISOString(),
+          text: clip(d.text, 600), fid: FID.test(d.fid || "") ? d.fid : "", feature: !!d.feature, status: "pending", stage: "received", at: new Date().toISOString(),
         };
         const lat = +d.lat, lng = +d.lng;
         if (d.lat !== "" && d.lat != null && isFinite(lat) && isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180) { q.lat = lat; q.lng = lng; q.acc = Math.round(+d.acc) || null; }
@@ -131,11 +194,13 @@ export default async (req) => {
       }
       case "wall": {
         const qs = (await listDocs("samvad")).map(({ id, data }) => ({ id, ...data }))
-          .filter(q => q.status === "approved" || q.status === "answered")
-          .sort((x, y) => (y.answeredAt || y.at).localeCompare(x.answeredAt || x.at)).slice(0, 60).map(pub);
+          .filter(LIVE).sort((x, y) => (y.updatedAt || y.at).localeCompare(x.updatedAt || x.at)).slice(0, 120).map(pub);
         const ks = (await listDocs("karyakarta")).map(({ id, data }) => ({ id, ...data }))
           .filter(k => k.status === "featured").sort((x, y) => (y.featuredAt || "").localeCompare(x.featuredAt || "")).map(pubK);
-        return json({ ok: true, questions: qs, karyakarta: ks }, 200, { "cache-control": "public, max-age=15" });
+        const ns = (await listDocs("news")).map(({ id, data }) => ({ id, ...data })).filter(n => n.status === "published")
+          .sort((x, y) => (y.date || "").localeCompare(x.date || "") || y.at.localeCompare(x.at))
+          .map(n => ({ id: n.id, title: n.title, source: n.source, type: n.type, date: n.date, link: n.link, summary: n.summary, image: n.image || "" }));
+        return json({ ok: true, questions: qs, karyakarta: ks, news: ns }, 200, { "cache-control": "public, max-age=15" });
       }
 
       // ---------- team (logged in as editor) ----------
@@ -143,7 +208,44 @@ export default async (req) => {
         if (!admin) return fail("login", 401);
         const qs = (await listDocs("samvad")).map(({ id, data }) => ({ id, ...data })).sort((x, y) => y.at.localeCompare(x.at));
         const ks = (await listDocs("karyakarta")).map(({ id, data }) => ({ id, ...data })).sort((x, y) => y.at.localeCompare(x.at));
-        return json({ ok: true, questions: qs, karyakarta: ks });
+        const ns = (await listDocs("news")).map(({ id, data }) => ({ id, ...data })).sort((x, y) => (y.date || "").localeCompare(x.date || "") || y.at.localeCompare(x.at));
+        return json({ ok: true, questions: qs, karyakarta: ks, news: ns });
+      }
+      case "preview": {
+        if (!admin) return fail("login", 401);
+        const { url: u } = await body();
+        let link; try { link = new URL(String(u || "").trim()); } catch (_) { return fail("Please paste a full link starting with https://"); }
+        if (!/^https?:$/.test(link.protocol)) return fail("Please paste a full link starting with https://");
+        return json({ ok: true, preview: await linkPreview(link.href) });
+      }
+      case "n": {
+        if (!admin) return fail("login", 401);
+        const d = await body();
+        const fields = (n) => {
+          for (const [f, l] of [["title", 200], ["source", 80], ["summary", 600]]) if (f in d) n[f] = clip(d[f], l);
+          if ("type" in d) n.type = ["Print", "TV", "Digital"].includes(d.type) ? d.type : "Print";
+          if ("date" in d) n.date = /^\d{4}-\d{2}-\d{2}$/.test(d.date || "") ? d.date : "";
+          if ("link" in d) { const l = clip(d.link, 400); n.link = /^https?:\/\//i.test(l) ? l : ""; }
+          if ("image" in d && FID.test(d.image || "")) n.image = d.image;
+          if (d.removeImage) n.image = "";
+          if (["published", "draft"].includes(d.status)) n.status = d.status;
+        };
+        let item, id = d.id;
+        if (!id) {
+          const n = { at: new Date().toISOString(), status: "published" }; fields(n);
+          if (!n.title) return fail("Please add a headline");
+          id = newId(); item = n;
+          await mutate("news", docs => { docs[id] = n; });
+        } else {
+          await mutate("news", docs => {
+            const n = docs[id]; if (!n) return;
+            if (d.delete) { item = { ...n, deleted: true }; delete docs[id]; return; }
+            fields(n); item = { ...n };
+          });
+          if (!item) return fail("not found", 404);
+        }
+        if (item.image) await setPublic(item.image, !item.deleted && item.status === "published");
+        return json({ ok: true, id });
       }
       case "q": {
         if (!admin) return fail("login", 401);
@@ -152,17 +254,22 @@ export default async (req) => {
         await mutate("samvad", docs => {
           const q = docs[d.id]; if (!q) return;
           if (d.delete) { item = { ...q, deleted: true }; delete docs[d.id]; return; }
-          if (["pending", "approved", "answered", "rejected"].includes(d.status)) q.status = d.status;
+          const now = new Date().toISOString();
+          if (["pending", "live", "rejected"].includes(d.status)) q.status = d.status;
+          if (STAGES.includes(d.stage) && d.stage !== q.stage) { q.stage = d.stage; q.updatedAt = now; }
+          if ("summary" in d) q.summary = clip(d.summary, 160);
+          if ("assignee" in d) q.assignee = clip(d.assignee, 120);
+          if ("update" in d && clip(d.update, 400) !== (q.update || "")) { q.update = clip(d.update, 400); q.updatedAt = now; }
           if ("answerLink" in d) { const l = clip(d.answerLink, 300); q.answerLink = /^https?:\/\//i.test(l) ? l : ""; }
           if ("answerText" in d) q.answerText = clip(d.answerText, 1000);
-          if ("answerFid" in d) q.answerFid = FID.test(d.answerFid || "") ? d.answerFid : "";
-          if (q.status === "answered" && !q.answeredAt) q.answeredAt = new Date().toISOString();
+          if ("answerFid" in d && FID.test(d.answerFid || "")) { q.answerFid = d.answerFid; q.updatedAt = now; }
+          if (q.status === "live" && !q.liveAt) { q.liveAt = now; q.updatedAt = q.updatedAt || now; }
           item = { ...q };
         });
         if (!item) return fail("not found", 404);
-        const show = !item.deleted && (item.status === "approved" || item.status === "answered");
-        if (item.fid) await setPublic(item.fid, show);
-        if (item.answerFid) await setPublic(item.answerFid, show && item.status === "answered");
+        const live = !item.deleted && LIVE(item);
+        if (item.fid) await setPublic(item.fid, live && !!item.feature);
+        if (item.answerFid) await setPublic(item.answerFid, live);
         return json({ ok: true });
       }
       case "kadd": {

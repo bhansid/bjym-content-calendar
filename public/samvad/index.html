@@ -2,63 +2,140 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Yuva Samvad – Arun Prabhat</title>
-<meta name="description" content="Record a 1-minute video question for Arun Prabhat, alone or with your group. And meet BJYM J&K's Karyakarta of the Week.">
+<meta name="description" content="The Yuva Samvad wall: issues raised by the youth of Jammu & Kashmir, and what is being done about each one. Ask Arun Prabhat your question on video.">
 <meta name="theme-color" content="#ea580c">
 <meta property="og:title" content="Yuva Samvad – Ask Arun Prabhat">
-<meta property="og:description" content="Record a 1-minute video question, alone or with your group. Arun Prabhat answers every week. Plus: Karyakarta of the Week.">
+<meta property="og:description" content="See every issue raised by J&K's youth and who is working on it. Record your own question in under a minute.">
 <meta property="og:image" content="https://arunprabhat.space/join/icon-512.jpg">
 <link rel="icon" href="/join/icon-192.png">
 <link rel="apple-touch-icon" href="/join/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Tiro+Devanagari+Hindi&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css">
 <style>
-  html{scroll-behavior:smooth}
-  .jump{display:grid;grid-template-columns:1fr 1fr;gap:8px;position:sticky;top:8px;z-index:5;background:rgba(245,243,239,.92);backdrop-filter:blur(6px);border-radius:16px;padding:6px;margin-bottom:12px;border:1px solid var(--line)}
-  .jump a{display:flex;align-items:center;justify-content:center;gap:6px;height:44px;border-radius:12px;background:#fff;border:1px solid var(--line);text-decoration:none;color:var(--ink);font-weight:800;font-size:14px;text-align:center;line-height:1.15}
-  .jump a.on{background:var(--accent);border-color:var(--accent);color:#fff}
-  section[id],h2[id]{scroll-margin-top:72px}
+  :root{--cork:#b98a5a;--frame:#6b4426;--s-received:#64748b;--s-review:#b45309;--s-working:#ea580c;--s-resolved:#15803d}
+  body{min-height:100vh}
+  .topbar{display:flex;align-items:center;gap:10px;padding:10px 16px;height:60px;background:linear-gradient(115deg,#d9612a 0%,#e1812f 45%,#e9a23b 100%);color:#fff}
+  .topbar img{width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid #fbe4d4}
+  .topbar .t{line-height:1.1}
+  .topbar .t b{font-family:"Tiro Devanagari Hindi",serif;font-weight:400;font-size:22px;display:block}
+  .topbar .t small{font-size:12px;opacity:.92}
+  .topbar .sp{flex:1}
+  .topbar a.j{color:#fff;font-weight:800;font-size:13px;text-decoration:none;border:1.5px solid rgba(255,255,255,.7);border-radius:99px;padding:6px 12px;white-space:nowrap}
+
+  .layout{display:grid;grid-template-columns:40% 60%;height:calc(100vh - 60px)}
+  .left{overflow-y:auto;padding:16px 20px 30px;background:var(--bg)}
+  .right{position:relative;overflow:hidden;display:flex;flex-direction:column}
+  .mtabs{display:none}
+  .ltabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px}
+  .ltabs button,.mtabs button{height:44px;border-radius:12px;border:1px solid var(--line);background:#fff;font:inherit;font-weight:800;font-size:13.5px;cursor:pointer;color:var(--ink);line-height:1.1;padding:0 4px}
+  .ltabs button.on,.mtabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .pane[hidden]{display:none!important}
+  .intro{display:flex;gap:12px;align-items:center;margin:2px 0 14px}
+  .intro img{width:58px;height:58px;border-radius:50%;object-fit:cover;border:3px solid #fbe4d4}
+  .intro p{margin:0;font-size:14px;color:var(--muted)}
+  .intro p b{color:var(--ink);font-size:16px;display:block}
+
+  /* ---------- the wall ---------- */
+  .wall{flex:1;overflow-y:auto;background-color:var(--cork);
+    background-image:radial-gradient(rgba(255,255,255,.10) 1px,transparent 1.2px),radial-gradient(rgba(60,30,10,.18) 1px,transparent 1.4px),radial-gradient(rgba(60,30,10,.10) 2px,transparent 2.5px);
+    background-size:7px 7px,11px 11px,23px 23px;background-position:0 0,3px 5px,9px 2px;
+    box-shadow:inset 0 0 0 10px var(--frame),inset 0 0 0 12px #8a5a34,inset 0 0 40px rgba(0,0,0,.35);padding:22px 26px 40px}
+  .wallhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .wallhead h2{margin:0;font-family:"Kalam",cursive;font-weight:700;font-size:30px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.25);transform:rotate(-1.5deg)}
+  .wallhead .count{background:rgba(0,0,0,.25);color:#fff;border-radius:99px;padding:3px 10px;font-size:12.5px;font-weight:700}
+  .wallhead .sp{flex:1}
+  .wallhead select{width:auto;background-color:#fff8ef;border:none;height:36px;padding:0 30px 0 12px;font-size:13.5px;border-radius:10px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+  .chips button{border:none;border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;background:rgba(255,248,239,.85);color:#3b2a1a}
+  .chips button.on{background:#fff;box-shadow:0 2px 0 rgba(0,0,0,.25);color:var(--accent)}
+  .chips button i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px}
+  .pins{columns:3 210px;column-gap:22px}
+  .pin{break-inside:avoid;margin:0 0 18px;padding-top:10px;position:relative;cursor:pointer;transition:transform .15s;display:block;text-decoration:none;color:inherit}
+  .pin:hover{transform:rotate(0deg) scale(1.02)!important;z-index:2}
+  .pin::before{content:"";position:absolute;top:1px;left:50%;width:18px;height:18px;margin-left:-9px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#ff8a7a,#d62828 55%,#8b1010);box-shadow:0 3px 4px rgba(0,0,0,.45);z-index:3}
+  .pin.photo .frame{background:#fff;padding:9px 9px 12px;box-shadow:0 8px 18px rgba(0,0,0,.35)}
+  .pin .thumb{position:relative;aspect-ratio:3/4;background:#1c1917;overflow:hidden}
+  .pin .thumb video{width:100%;height:100%;object-fit:cover;border-radius:0;max-height:none;pointer-events:none}
+  .pin .play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+  .pin .play span{width:54px;height:54px;border-radius:50%;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;border:2px solid #fff}
+  .pin .play span::after{content:"";border-left:17px solid #fff;border-top:11px solid transparent;border-bottom:11px solid transparent;margin-left:5px}
+  .pin .ov{position:absolute;left:0;right:0;bottom:0;padding:26px 9px 8px;background:linear-gradient(transparent,rgba(0,0,0,.78));color:#fff}
+  .pin .ov .area{font-weight:800;font-size:13.5px;line-height:1.2}
+  .pin .cap{font-family:"Kalam",cursive;font-size:16px;line-height:1.25;color:#2b2118;margin-top:8px}
+  .pin.note .frame{background:#fff6a8;padding:16px 14px 14px;box-shadow:0 8px 16px rgba(0,0,0,.3);background-image:linear-gradient(180deg,rgba(255,255,255,.35),transparent 30%)}
+  .pin.note.n2 .frame{background-color:#ffd9c2}.pin.note.n3 .frame{background-color:#d8f3dc}.pin.note.n4 .frame{background-color:#d6ecff}
+  .pin.note .title{font-family:"Kalam",cursive;font-size:19px;line-height:1.25;color:#2b2118}
+  .pin .where{font-size:12.5px;color:#5b4636;margin-top:6px;font-weight:600}
+  .badge{display:inline-flex;align-items:center;gap:5px;border-radius:99px;padding:3px 9px;font-size:11.5px;font-weight:800;color:#fff;letter-spacing:.02em;margin-top:7px}
+  .badge.received{background:var(--s-received)}.badge.review{background:var(--s-review)}.badge.working{background:var(--s-working)}.badge.resolved{background:var(--s-resolved)}
+  .pin .who{font-size:12px;color:#4a3828;margin-top:6px}
+  .pin .reply{display:inline-block;margin-top:7px;font-size:12px;font-weight:800;color:#fff;background:#b54a22;border-radius:6px;padding:3px 8px}
+  .walls-empty{background:#fff8ef;border-radius:12px;padding:22px;text-align:center;color:#5b4636;font-family:"Kalam",cursive;font-size:20px;max-width:380px;margin:30px auto;transform:rotate(-1deg);box-shadow:0 8px 16px rgba(0,0,0,.3)}
+  .fab{display:none}
+
+  /* ---------- modal ---------- */
+  .modal{position:fixed;inset:0;background:rgba(20,12,6,.78);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
+  .modal[hidden]{display:none}
+  .sheet{background:#fff;border-radius:18px;max-width:880px;width:100%;max-height:92vh;overflow:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);position:relative}
+  .sheet.novid{grid-template-columns:1fr;max-width:520px}
+  .sheet.img{grid-template-columns:1fr;max-width:960px;background:#111}
+  .sheet.img img{width:100%;display:block}
+  .sheet .vid{background:#000;display:flex;align-items:center;justify-content:center;min-height:300px}
+  .sheet .vid video{max-height:88vh;border-radius:0;width:100%}
+  .sheet .info{padding:20px 20px 22px}
+  .sheet .x{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:none;background:rgba(0,0,0,.55);color:#fff;font-size:20px;cursor:pointer;z-index:2}
+  .sheet h3{margin:6px 0 4px;font-size:19px}
+  .sheet .loc{color:var(--muted);font-size:13.5px}
+  .track{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:16px 0 6px}
+  .track div{text-align:center;font-size:11.5px;font-weight:700;color:#a8a29e}
+  .track div::before{content:"";display:block;height:6px;border-radius:99px;background:#e7e5e4;margin-bottom:6px}
+  .track div.done{color:var(--ink)}
+  .track div.done::before{background:linear-gradient(90deg,#e1812f,#b54a22)}
+  .track div.res.done::before{background:var(--s-resolved)}
+  .kv{margin-top:12px;font-size:14px}
+  .kv b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:2px}
+  .areply{margin-top:14px;background:#fff8f2;border:1px solid #f4d8c3;border-radius:12px;padding:12px}
+  .areply .lab{font-size:12.5px;font-weight:800;color:var(--accent);text-transform:uppercase;display:flex;gap:6px;align-items:center}
+  .areply .lab img{width:24px;height:24px;border-radius:50%;object-fit:cover}
+  .areply video{margin-top:8px;max-height:50vh}
+
+  /* ---------- left pane ---------- */
   .step{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;margin:20px 0 2px}
   .step i{font-style:normal;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;flex:none}
   .rec{border:1.5px dashed #e6c9b3;border-radius:16px;padding:14px;background:#fffaf6;margin-top:8px}
   .recbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .stage{position:relative;margin-top:12px}
-  .stage video{aspect-ratio:9/16;max-height:62vh;object-fit:cover;margin:0 auto}
+  .stage video{aspect-ratio:9/16;max-height:60vh;object-fit:cover;margin:0 auto}
   .timer{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.6);color:#fff;font-weight:800;border-radius:99px;padding:4px 10px;font-size:14px}
   .timer .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ef4444;margin-right:6px;animation:blink 1s infinite}
   @keyframes blink{50%{opacity:.2}}
   .stagebtns{display:flex;gap:10px;justify-content:center;margin-top:10px;flex-wrap:wrap}
   .tips{font-size:13px;color:var(--muted);margin:10px 0 0;padding-left:18px}
-  .tips li{margin:2px 0}
   .or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px;margin:12px 0 0}
   .or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
   .linkbtn{background:none;border:none;color:var(--accent);font:inherit;font-weight:700;cursor:pointer;padding:0;font-size:14px}
-  .loc{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-  .loc .st{font-size:13.5px;color:var(--muted)}
-  .loc .st.ok{color:var(--ok);font-weight:700}
-  .qa{border:1px solid var(--line);border-radius:16px;padding:12px;margin-top:12px}
-  .qa .who{font-weight:800;font-size:15px}
-  .qa .meta{color:var(--muted);font-size:12.5px;margin-top:1px}
-  .qa .topic{display:inline-block;background:#fff3ea;color:var(--accent);font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;margin-top:6px}
-  .qa .qtext{margin:8px 0 0;font-size:14.5px}
-  .qa video{margin-top:10px;aspect-ratio:9/16;max-height:420px;object-fit:contain}
-  .ans{margin-top:10px;background:#fff8f2;border:1px solid #f4d8c3;border-radius:12px;padding:10px}
-  .ans .lab{font-size:12.5px;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:.04em;display:flex;align-items:center;gap:6px}
-  .ans .lab img{width:22px;height:22px;border-radius:50%;object-fit:cover}
-  .ans p{margin:6px 0 0;font-size:14.5px}
-  .tabs{display:flex;gap:6px;margin:4px 0 2px}
-  .tabs button{flex:1;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--field);font:inherit;font-weight:700;font-size:13.5px;cursor:pointer}
-  .tabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .locrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .locrow .st{font-size:13.5px;color:var(--muted)}
+  .locrow .st.ok{color:var(--ok);font-weight:700}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .seg label{margin:0;display:flex;align-items:center;justify-content:center;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--field);font-size:14px;cursor:pointer}
+  .seg input{display:none}
+  .seg label:has(input:checked){border-color:var(--accent);background:#fff3ea;color:var(--accent)}
+  .featbox{background:#fff8f2;border:1px solid #f4d8c3;border-radius:12px;padding:10px 12px;margin-top:16px}
+  .featbox .check{margin:0;color:var(--ink);font-weight:700}
+  .featbox small{display:block;color:var(--muted);font-weight:400;margin:4px 0 0 26px;font-size:12.5px}
   .feat{border-radius:18px;overflow:hidden;border:1px solid #f1c7a8;background:linear-gradient(180deg,#fff7f0,#fff)}
   .feat .ribbon{background:linear-gradient(90deg,#b54a22,#e1812f);color:#fff;font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase;padding:8px 14px;display:flex;justify-content:space-between;gap:8px}
   .feat .body{display:flex;flex-direction:column;align-items:center;text-align:center;padding:18px 16px 16px}
   .feat .ph{width:150px;height:150px;border-radius:50%;object-fit:cover;border:5px solid #fbe4d4;box-shadow:0 6px 18px rgba(0,0,0,.12);background:#fbd5c0}
   .feat .ph.ini{display:flex;align-items:center;justify-content:center;font-size:54px;font-weight:800;color:#b54a22}
   .feat h3{font-family:"Tiro Devanagari Hindi",serif;font-weight:400;font-size:30px;margin:12px 0 0;line-height:1.15}
-  .feat .where{color:var(--muted);font-size:14px;margin-top:4px}
+  .feat .whr{color:var(--muted);font-size:14px;margin-top:4px}
   .feat .role{display:inline-block;margin-top:8px;background:#fff3ea;color:var(--accent);font-weight:700;font-size:13px;border-radius:99px;padding:3px 11px}
   .feat .story{text-align:left;font-size:15px;line-height:1.6;margin:14px 0 0;white-space:pre-line}
   .feat .sign{align-self:flex-end;display:flex;align-items:center;gap:8px;margin-top:12px;color:var(--muted);font-size:13px}
@@ -69,248 +146,353 @@
   .mini .ini{display:flex;align-items:center;justify-content:center;font-weight:800;color:#b54a22;font-size:24px}
   .mini b{display:block;font-size:13px;margin-top:6px;line-height:1.25}
   .mini span{display:block;font-size:11.5px;color:var(--muted)}
-  .photoPick{display:flex;gap:12px;align-items:center}
-  .photoPick img{width:72px;height:72px;border-radius:50%;object-fit:cover;background:var(--field);border:1px solid var(--line)}
-  .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-  .seg label{margin:0;display:flex;align-items:center;justify-content:center;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--field);font-size:14px;cursor:pointer}
-  .seg input{display:none}
-  .seg label:has(input:checked){border-color:var(--accent);background:#fff3ea;color:var(--accent)}
-  .why{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;font-size:12.5px;color:var(--muted)}
-  .why div{background:var(--field);border-radius:12px;padding:10px 6px}
-  .why b{display:block;font-size:20px}
-  .sectitle{font-family:"Tiro Devanagari Hindi",serif;font-weight:400;font-size:26px;margin:22px 4px 10px;text-align:center}
+  .left .card{margin-bottom:14px}
+  /* news */
+  .nchips{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 12px}
+  .nchips button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+  .nchips button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .news{display:grid;grid-template-columns:96px 1fr;gap:12px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:12px}
+  .news .im{width:96px;height:120px;border-radius:10px;object-fit:cover;background:var(--field);cursor:zoom-in;border:1px solid var(--line)}
+  .news .im.noim{display:flex;align-items:center;justify-content:center;font-size:34px;cursor:default}
+  .news .src{font-size:12px;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+  .news .src span{color:var(--muted);font-weight:600;text-transform:none;letter-spacing:0}
+  .news h4{margin:4px 0 0;font-size:15.5px;line-height:1.3}
+  .news p{margin:6px 0 0;font-size:13.5px;color:#44403c;line-height:1.45}
+  .news .acts{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+  .news .acts a,.news .acts button{font:inherit;font-size:13px;font-weight:800;color:var(--accent);background:#fff3ea;border:none;border-radius:8px;padding:5px 10px;text-decoration:none;cursor:pointer}
+
+  .news{cursor:pointer}
+  .news:hover{border-color:#f1c7a8}
+  .emb{position:relative;width:100%;margin-top:12px;border-radius:12px;overflow:hidden;background:#000}
+  .emb iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .emb.r16{aspect-ratio:16/9}
+  .emb.ig{aspect-ratio:4/6.2;max-height:78vh;background:#fff}
+  .emb.fb{aspect-ratio:1/1.1;background:#fff}
+  .clip{width:100%;border-radius:12px;margin-top:12px;cursor:zoom-in;border:1px solid var(--line)}
+  .sheet.newsSheet{max-width:640px}
+  /* ---------- phone ---------- */
+  @media (max-width:959px){
+    .layout{display:block;height:auto}
+    .left{overflow:visible;padding:12px 14px 30px}
+    .ltabs{display:none}
+    .mtabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;position:sticky;top:0;z-index:20;padding:8px 8px;background:rgba(245,243,239,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+    .mtabs button{height:46px;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+    .mtabs button span{font-size:17px}
+    .right[hidden],.left[hidden]{display:none!important}
+    .right{display:block}
+    .wall{min-height:calc(100vh - 122px);padding:18px 12px 90px;box-shadow:inset 0 0 0 6px var(--frame),inset 0 0 0 7px #8a5a34,inset 0 0 30px rgba(0,0,0,.35)}
+    .wallhead h2{font-size:24px}
+    .pins{columns:2 140px;column-gap:14px}
+    .pin{margin-bottom:14px}
+    .pin.note .title{font-size:16px}
+    .pin .cap{font-size:14px}
+    .pin .play span{width:44px;height:44px}
+    .fab{display:flex;position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:30;height:52px;padding:0 18px;border-radius:99px;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+    .fab[hidden]{display:none}
+    .sheet{grid-template-columns:1fr;max-height:94vh}
+    .sheet .vid video{max-height:60vh}
+    .topbar .t b{font-size:20px}
+    .intro{display:none}
+  }
 </style>
 </head>
 <body>
-<header class="hero">
-  <img class="avatar" src="/join/arun.jpg" alt="Arun Prabhat" width="96" height="96">
-  <p class="kicker">Arun Prabhat</p>
-  <h1>Yuva Samvad</h1>
-  <p class="sub">Ask your question on video, alone or with your group. Arun answers every week. And meet the Karyakarta of the Week, chosen by Arun himself.</p>
+<header class="topbar">
+  <img src="/join/arun.jpg" alt="Arun Prabhat">
+  <div class="t"><b>Yuva Samvad</b><small>with Arun Prabhat</small></div>
+  <span class="sp"></span>
+  <a class="j" href="/join/">Join</a>
 </header>
 
-<main class="wrap">
-  <nav class="jump" id="jump">
-    <a href="#ask" class="on">🎥 Ask a question</a>
-    <a href="#karyakarta">🏅 Karyakarta of the Week</a>
-  </nav>
+<nav class="mtabs" id="mtabs">
+  <button data-p="wall" class="on"><span>🧱</span>Wall</button>
+  <button data-p="ask"><span>🎥</span>Ask</button>
+  <button data-p="kk"><span>🏅</span>Karyakarta</button>
+  <button data-p="news"><span>📰</span>In the News</button>
+</nav>
 
-  <!-- ================= ASK ================= -->
-  <section class="card" id="ask">
-    <h2>Ask Arun Prabhat</h2>
-    <p class="note">Speak in Hindi, Dogri, Kashmiri, Urdu or English. Group videos from your college, chowk or village are welcome.</p>
-    <form id="askForm" novalidate>
-      <div class="step"><i>1</i>Record or upload your video</div>
-      <div class="rec">
-        <div class="recbtns" id="pick">
-          <button type="button" class="btn" id="recBtn">● Record</button>
-          <label class="btn ghost" style="margin:0" for="vfile">⤒ Upload</label>
-        </div>
-        <input id="vfile" type="file" accept="video/*" hidden>
-        <ul class="tips" id="tips">
-          <li>Keep it under <b>1 minute</b>.</li>
-          <li>Start with your name and where you are.</li>
-          <li>For a group, use the back camera so everyone is in the frame.</li>
-        </ul>
-        <div class="stage" id="stage" hidden>
-          <video id="live" playsinline muted autoplay></video>
-          <video id="preview" playsinline controls hidden></video>
-          <div class="timer" id="timer" hidden><span class="dot"></span><span id="tsec">0:00</span> / 1:00</div>
-          <div class="stagebtns">
-            <button type="button" class="btn small" id="stopBtn" hidden>■ Stop</button>
-            <button type="button" class="btn small ghost" id="flipBtn" hidden>⟲ Switch camera</button>
-            <button type="button" class="btn small ghost" id="redoBtn" hidden>Record again</button>
+<div class="layout">
+  <!-- ============ LEFT 40% ============ -->
+  <aside class="left" id="left">
+    <div class="intro"><img src="/join/arun.jpg" alt=""><p><b>Your voice, on the wall.</b>Raise an issue or ask a question on video. The team tracks every one until it's done, and Arun answers personally.</p></div>
+    <div class="ltabs" id="ltabs">
+      <button data-p="ask" class="on">🎥 Ask a question</button>
+      <button data-p="kk">🏅 Karyakarta of the Week</button>
+      <button data-p="news">📰 In the News</button>
+    </div>
+
+    <!-- ASK -->
+    <div class="pane" id="p-ask">
+      <section class="card" id="ask">
+        <h2>Ask Arun Prabhat</h2>
+        <p class="note">Speak in Hindi, Dogri, Kashmiri, Urdu or English. Group videos from your college, chowk or village are welcome.</p>
+        <form id="askForm" novalidate>
+          <div class="step"><i>1</i>Record or upload your video</div>
+          <div class="rec">
+            <div class="recbtns" id="pick">
+              <button type="button" class="btn" id="recBtn">● Record</button>
+              <label class="btn ghost" style="margin:0" for="vfile">⤒ Upload</label>
+            </div>
+            <input id="vfile" type="file" accept="video/*" hidden>
+            <ul class="tips" id="tips">
+              <li>Keep it under <b>1 minute</b>.</li>
+              <li>Say clearly what the issue is and where.</li>
+              <li>For a group, use the back camera so everyone is in the frame.</li>
+            </ul>
+            <div class="stage" id="stage" hidden>
+              <video id="live" playsinline muted autoplay></video>
+              <video id="preview" playsinline controls hidden></video>
+              <div class="timer" id="timer" hidden><span class="dot"></span><span id="tsec">0:00</span> / 1:00</div>
+              <div class="stagebtns">
+                <button type="button" class="btn small" id="stopBtn" hidden>■ Stop</button>
+                <button type="button" class="btn small ghost" id="flipBtn" hidden>⟲ Switch camera</button>
+                <button type="button" class="btn small ghost" id="redoBtn" hidden>Record again</button>
+              </div>
+            </div>
+            <div class="or">or</div>
+            <div style="text-align:center;margin-top:8px"><button type="button" class="linkbtn" id="typeBtn">Type your question instead</button></div>
+            <div id="typeBox" hidden><label for="text">Your question</label><textarea id="text" maxlength="600" placeholder="Write your question here"></textarea></div>
           </div>
-        </div>
-        <div class="or">or</div>
-        <div style="text-align:center;margin-top:8px"><button type="button" class="linkbtn" id="typeBtn">Type your question instead</button></div>
-        <div id="typeBox" hidden>
-          <label for="text">Your question</label>
-          <textarea id="text" maxlength="600" placeholder="Write your question here"></textarea>
-        </div>
+
+          <div class="step"><i>2</i>Who is asking?</div>
+          <div class="seg">
+            <label><input type="radio" name="who" value="me" checked><span>Just me</span></label>
+            <label><input type="radio" name="who" value="group"><span>A group</span></label>
+          </div>
+          <div id="groupBox" hidden><label for="groupSize">How many people in the group?</label><input id="groupSize" type="number" min="2" max="500" inputmode="numeric" placeholder="e.g. 8"></div>
+          <label for="name" id="nameLab">Your name *</label>
+          <input id="name" maxlength="80" autocomplete="name">
+          <div class="row">
+            <div><label for="mobile">Mobile number *</label><input id="mobile" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit number" autocomplete="tel-national"></div>
+            <div><label for="mobile2">Confirm number *</label><input id="mobile2" type="tel" inputmode="numeric" maxlength="10" placeholder="Type it again" autocomplete="off"></div>
+          </div>
+          <p class="note" style="margin:6px 0 0">Your name and number are never shown publicly. Our team uses them only to reach you about this issue.</p>
+
+          <div class="step"><i>3</i>Where are you from?</div>
+          <div class="row">
+            <div><label for="district">Zila (district) *</label><select id="district"><option value="">Select district</option></select></div>
+            <div><label for="assembly">Vidhan Sabha *</label><input id="assembly" maxlength="80" placeholder="Constituency name"></div>
+          </div>
+          <label for="place">Area / village / college <span class="opt">(optional)</span></label>
+          <input id="place" maxlength="120" placeholder="e.g. Gandhi Nagar, GGM Science College">
+          <label>Tag your location <span class="opt">(optional)</span></label>
+          <div class="locrow"><button type="button" class="btn small ghost" id="locBtn">📍 Add my location</button><span class="st" id="locSt">Helps our team reach you faster.</span></div>
+          <label for="topic">Topic <span class="opt">(optional)</span></label>
+          <select id="topic">
+            <option value="">Choose a topic</option>
+            <option>Education</option><option>Jobs &amp; skills</option><option>Startups &amp; business</option>
+            <option>Sports</option><option>Drug-free J&amp;K</option><option>Roads, water &amp; power</option><option>My area's problem</option>
+            <option>Joining BJYM / politics</option><option>Something else</option>
+          </select>
+
+          <div class="featbox">
+            <label class="check"><input type="checkbox" id="feature" checked> Show my video on the Yuva Samvad wall</label>
+            <small>Only your area and the status are shown. Your name and number never appear. Untick to keep your video private to Arun's team.</small>
+          </div>
+          <div class="hp" aria-hidden="true"><input id="website" tabindex="-1" autocomplete="off"></div>
+          <label class="check"><input type="checkbox" id="consent"> I agree that Arun Prabhat's team may contact me about this.</label>
+
+          <button class="btn block" id="send" type="submit">Send my question</button>
+          <div class="bar" id="bar" hidden><i id="barFill"></i></div>
+          <div class="msg" id="msg" role="status" aria-live="polite"></div>
+        </form>
+      </section>
+    </div>
+
+    <!-- KARYAKARTA -->
+    <div class="pane" id="p-kk" hidden>
+      <section class="card"><div id="featCard"><p class="empty">Loading…</p></div></section>
+      <section class="card" id="pastCard" hidden>
+        <h2>Hall of fame</h2>
+        <p class="note" style="margin:0">Karyakartas honoured in earlier weeks. Tap to read their story.</p>
+        <div class="grid" id="past"></div>
+      </section>
+    </div>
+
+    <!-- NEWS -->
+    <div class="pane" id="p-news" hidden>
+      <h2 style="margin:2px 0 4px;font-size:19px">In the News</h2>
+      <p class="note">Newspaper clippings, TV coverage and articles about Arun Prabhat and BJYM Jammu &amp; Kashmir.</p>
+      <div class="nchips" id="nchips"><button data-t="" class="on">All</button><button data-t="Print">🗞️ Print</button><button data-t="TV">📺 TV</button><button data-t="Digital">🌐 Digital</button></div>
+      <div id="newsList"><p class="empty">Loading…</p></div>
+    </div>
+
+    <footer>Arun Prabhat · <a href="/join/">Join</a></footer>
+  </aside>
+
+  <!-- ============ RIGHT 60%: THE WALL ============ -->
+  <main class="right" id="right">
+    <div class="wall" id="wallBox">
+      <div class="wallhead">
+        <h2>Yuva Samvad Wall</h2><span class="count" id="count"></span>
+        <span class="sp"></span>
+        <select id="fdist"><option value="">All districts</option></select>
       </div>
-
-      <div class="step"><i>2</i>Who is asking?</div>
-      <div class="seg">
-        <label><input type="radio" name="who" value="me" checked><span>Just me</span></label>
-        <label><input type="radio" name="who" value="group"><span>A group</span></label>
+      <div class="chips" id="chips">
+        <button data-s="" class="on">All</button>
+        <button data-s="received"><i style="background:var(--s-received)"></i>Received</button>
+        <button data-s="review"><i style="background:var(--s-review)"></i>Under review</button>
+        <button data-s="working"><i style="background:var(--s-working)"></i>Being worked on</button>
+        <button data-s="resolved"><i style="background:var(--s-resolved)"></i>Resolved</button>
       </div>
-      <div id="groupBox" hidden><label for="groupSize">How many people in the group?</label><input id="groupSize" type="number" min="2" max="500" inputmode="numeric" placeholder="e.g. 8"></div>
+      <div class="pins" id="pins"></div>
+    </div>
+  </main>
+</div>
 
-      <label for="name" id="nameLab">Your name *</label>
-      <input id="name" maxlength="80" autocomplete="name">
+<button class="btn fab" id="fab" hidden>🎥 Ask Arun</button>
 
-      <div class="row">
-        <div><label for="mobile">Mobile number *</label><input id="mobile" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit number" autocomplete="tel-national"></div>
-        <div><label for="mobile2">Confirm number *</label><input id="mobile2" type="tel" inputmode="numeric" maxlength="10" placeholder="Type it again" autocomplete="off"></div>
-      </div>
-      <p class="note" style="margin:6px 0 0">Our team will call or WhatsApp you on this number. It is never shown publicly.</p>
-
-      <div class="step"><i>3</i>Where are you from?</div>
-      <div class="row">
-        <div><label for="district">Zila (district) *</label><select id="district"><option value="">Select district</option></select></div>
-        <div><label for="assembly">Vidhan Sabha *</label><input id="assembly" maxlength="80" placeholder="Constituency name"></div>
-      </div>
-      <label for="place">Area / village / college <span class="opt">(optional)</span></label>
-      <input id="place" maxlength="120" placeholder="e.g. Gandhi Nagar, GGM Science College">
-
-      <label>Tag your location <span class="opt">(optional)</span></label>
-      <div class="loc">
-        <button type="button" class="btn small ghost" id="locBtn">📍 Add my location</button>
-        <span class="st" id="locSt">Helps our team reach you faster.</span>
-      </div>
-
-      <label for="topic">Topic <span class="opt">(optional)</span></label>
-      <select id="topic">
-        <option value="">Choose a topic</option>
-        <option>Education</option><option>Jobs &amp; skills</option><option>Startups &amp; business</option>
-        <option>Sports</option><option>Drug-free J&amp;K</option><option>My area's problem</option>
-        <option>Joining BJYM / politics</option><option>Something else</option>
-      </select>
-
-      <div class="hp" aria-hidden="true"><input id="website" tabindex="-1" autocomplete="off"></div>
-      <label class="check"><input type="checkbox" id="consent"> I (and everyone in the video) agree that the video and our names may be shown on this page and on Arun Prabhat's social media.</label>
-
-      <button class="btn block" id="send" type="submit">Send my question</button>
-      <div class="bar" id="bar" hidden><i id="barFill"></i></div>
-      <div class="msg" id="msg" role="status" aria-live="polite"></div>
-    </form>
-  </section>
-
-  <section class="card">
-    <h2>Arun's answers</h2>
-    <div class="tabs" id="tabs"><button class="on" data-t="answered">Answered</button><button data-t="approved">This week's questions</button></div>
-    <div id="wall"><p class="empty">Loading…</p></div>
-  </section>
-
-  <!-- ================= KARYAKARTA ================= -->
-  <h2 class="sectitle" id="karyakarta">🏅 Karyakarta of the Week</h2>
-  <section class="card" id="featBox"><div id="featCard"><p class="empty">Loading…</p></div></section>
-
-  <section class="card" id="pastCard" hidden>
-    <h2>Hall of fame</h2>
-    <p class="note" style="margin:0">Karyakartas honoured in earlier weeks. Tap to read their story.</p>
-    <div class="grid" id="past"></div>
-  </section>
-
-  <section class="card">
-    <nav class="nav" style="grid-template-columns:1fr 1fr">
-      <a href="/join/"><span class="ic">🤝</span>Join Arun Prabhat</a>
-      <a href="#" id="shareSite" target="_blank" rel="noopener"><span class="ic">📲</span>Share this page</a>
-    </nav>
-  </section>
-  <footer>Arun Prabhat</footer>
-</main>
+<div class="modal" id="modal" hidden><div class="sheet" id="sheet"></div></div>
 
 <script src="/assets/upload.js"></script>
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
-  const digits = (el) => el.addEventListener("input", () => { el.value = el.value.replace(/\D/g, "").slice(0, 10); });
-  ["mobile", "mobile2"].forEach(id => digits($(id)));
-  fillDistricts($("district"));
   const MOB = /^[6-9]\d{9}$/;
-  $("shareSite").href = "https://wa.me/?text=" + encodeURIComponent("Ask Arun Prabhat your question on video, and meet BJYM J&K's Karyakarta of the Week: https://arunprabhat.space/samvad");
+  const STAGE = { received: "Received", review: "Under review", working: "Being worked on", resolved: "Resolved" };
+  const ORDER = ["received", "review", "working", "resolved"];
+  const isPhone = () => matchMedia("(max-width:959px)").matches;
+  ["mobile", "mobile2"].forEach(id => $(id).addEventListener("input", e => { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 10); }));
+  fillDistricts($("district")); fillDistricts($("fdist"));
 
-  // sticky bar highlights the part of the page in view
-  const jl = [...$("jump").querySelectorAll("a")];
-  const kTop = () => $("karyakarta").getBoundingClientRect().top;
-  const onScroll = () => { const k = kTop() < window.innerHeight * 0.45; jl[0].classList.toggle("on", !k); jl[1].classList.toggle("on", k); };
-  window.addEventListener("scroll", onScroll, { passive: true });
+  // ================= tabs =================
+  const fromHash = { "#karyakarta": "kk", "#ask": "ask", "#news": "news", "#wall": "wall" }[location.hash];
+  let pane = fromHash || (isPhone() ? "wall" : "ask");
+  let lastLeft = pane === "wall" ? "ask" : pane;
+  function show(p) {
+    pane = p; if (p !== "wall") lastLeft = p;
+    const m = isPhone();
+    const leftPane = p === "wall" ? lastLeft : p;
+    ["ask", "kk", "news"].forEach(x => $("p-" + x).hidden = leftPane !== x);
+    $("left").hidden = m && p === "wall";
+    $("right").hidden = m && p !== "wall";
+    $("fab").hidden = !(m && p === "wall");
+    [...$("mtabs").children].forEach(b => b.classList.toggle("on", b.dataset.p === p));
+    [...$("ltabs").children].forEach(b => b.classList.toggle("on", b.dataset.p === leftPane));
+  }
+  $("mtabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { show(b.dataset.p); window.scrollTo(0, 0); } });
+  $("ltabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { show(b.dataset.p); $("left").scrollTop = 0; } });
+  $("fab").addEventListener("click", () => { show("ask"); window.scrollTo(0, 0); });
+  addEventListener("resize", () => show(pane));
+  show(pane);
 
-  // ================= ASK =================
+  // ================= modal =================
+  function openSheet(cls, html) {
+    $("sheet").className = "sheet " + cls;
+    $("sheet").innerHTML = `<button class="x" id="mx" aria-label="Close">×</button>` + html;
+    $("modal").hidden = false; document.body.style.overflow = "hidden"; $("mx").onclick = close;
+  }
+  function close() { $("modal").hidden = true; $("sheet").innerHTML = ""; document.body.style.overflow = ""; }
+  $("modal").addEventListener("click", e => { if (e.target === $("modal")) close(); });
+  addEventListener("keydown", e => { if (e.key === "Escape" && !$("modal").hidden) close(); });
+
+  // ================= the wall =================
+  let items = [], fStage = "", fDist = "";
+  const area = (q) => [q.place, q.assembly, q.district].filter(Boolean).join(", ");
+  const shortArea = (q) => [q.assembly, q.district].filter(Boolean).join(", ") || q.place || "Jammu & Kashmir";
+  const badge = (s) => `<span class="badge ${s || "received"}">${STAGE[s] || "Received"}</span>`;
+  const ago = (iso) => { const d = (Date.now() - new Date(iso)) / 864e5; return d < 1 ? "today" : d < 2 ? "yesterday" : d < 30 ? Math.floor(d) + " days ago" : new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short" }); };
+  function renderWall() {
+    const list = items.filter(q => (!fStage || (q.stage || "received") === fStage) && (!fDist || q.district === fDist));
+    $("count").textContent = `${items.length} issue${items.length === 1 ? "" : "s"}`;
+    if (!list.length) { $("pins").innerHTML = `<div class="walls-empty" style="column-span:all">${items.length ? "Nothing pinned here yet for this filter." : "The wall is waiting for your voice. Be the first to ask!"}</div>`; return; }
+    $("pins").innerHTML = list.map((q, i) => {
+      const tilt = [-2.2, 1.6, -1, 2.4, -1.8, 0.8][i % 6];
+      const title = q.title || q.topic || "Issue raised";
+      const who = q.assignee ? `<div class="who">👤 ${esc(q.assignee)}</div>` : "";
+      const reply = q.answer ? `<span class="reply">▶ Arun replied</span>` : "";
+      if (q.video) return `<a class="pin photo" data-id="${esc(q.id)}" style="transform:rotate(${tilt}deg)"><div class="frame">
+          <div class="thumb"><video src="${videoUrl(q.video)}" muted playsinline preload="metadata"></video><div class="play"><span></span></div>
+            <div class="ov"><div class="area">📍 ${esc(shortArea(q))}</div>${badge(q.stage)}</div></div>
+          <div class="cap">${esc(title)}${q.group && q.groupSize ? ` · group of ${esc(q.groupSize)}` : ""}</div>${who}${reply}</div></a>`;
+      return `<a class="pin note n${(i % 4) + 1}" data-id="${esc(q.id)}" style="transform:rotate(${tilt}deg)"><div class="frame">
+          <div class="title">${esc(title)}</div><div class="where">📍 ${esc(shortArea(q))}</div>${badge(q.stage)}${who}${reply}</div></a>`;
+    }).join("");
+  }
+  $("chips").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; fStage = b.dataset.s; [...$("chips").children].forEach(x => x.classList.toggle("on", x === b)); renderWall(); });
+  $("fdist").addEventListener("change", e => { fDist = e.target.value; renderWall(); });
+  $("pins").addEventListener("click", e => { const p = e.target.closest(".pin"); if (p) openIssue(items.find(q => q.id === p.dataset.id)); });
+  function openIssue(q) {
+    if (!q) return;
+    const idx = ORDER.indexOf(q.stage || "received");
+    openSheet(q.video ? "" : "novid", `
+      ${q.video ? `<div class="vid"><video src="${fileUrl(q.video)}" controls autoplay playsinline></video></div>` : ""}
+      <div class="info">
+        ${q.topic ? `<span class="badge" style="background:#fff3ea;color:var(--accent);margin:0">${esc(q.topic)}</span>` : ""}
+        <h3>${esc(q.title || q.topic || "Issue raised")}</h3>
+        <div class="loc">📍 ${esc(area(q) || "Jammu & Kashmir")}${q.group && q.groupSize ? ` · Group of ${esc(q.groupSize)}` : ""} · raised ${ago(q.at)}</div>
+        <div class="track">${ORDER.map((s, i) => `<div class="${i <= idx ? "done" : ""} ${s === "resolved" ? "res" : ""}">${STAGE[s]}</div>`).join("")}</div>
+        <div class="kv"><b>Current status</b>${badge(q.stage)} <span style="color:var(--muted);font-size:12.5px">updated ${ago(q.updatedAt || q.at)}</span></div>
+        ${q.assignee ? `<div class="kv"><b>Who is working on it</b>👤 ${esc(q.assignee)}</div>` : ""}
+        ${q.update ? `<div class="kv"><b>Latest update</b>${esc(q.update)}</div>` : ""}
+        ${q.answer ? `<div class="areply"><div class="lab"><img src="/join/arun.jpg" alt="">Arun Prabhat's reply</div>
+          ${q.answer.video ? `<video src="${fileUrl(q.answer.video)}" controls playsinline preload="metadata"></video>` : ""}
+          ${q.answer.text ? `<p style="margin:8px 0 0">${esc(q.answer.text)}</p>` : ""}
+          ${q.answer.link ? `<a class="btn small" style="margin-top:8px" href="${esc(q.answer.link)}" target="_blank" rel="noopener">▶ Watch the reply</a>` : ""}</div>` : ""}
+        <a class="btn block ghost" style="height:44px;font-size:14px" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent("An issue from " + shortArea(q) + " on the Yuva Samvad wall: \"" + (q.title || q.topic || "") + "\" – status: " + (STAGE[q.stage] || "Received") + ". See it and raise yours: https://arunprabhat.space/samvad")}">Share on WhatsApp</a>
+      </div>`);
+  }
+
+  // ================= ask form =================
   const say = (t, err) => { $("msg").textContent = t; $("msg").className = "msg" + (err ? " err" : ""); };
   $("typeBtn").addEventListener("click", () => { $("typeBox").hidden = false; $("text").focus(); });
   document.querySelectorAll('input[name="who"]').forEach(r => r.addEventListener("change", () => {
     const g = document.querySelector('input[name="who"]:checked').value === "group";
-    $("groupBox").hidden = !g;
-    $("nameLab").textContent = g ? "Name of the person submitting *" : "Your name *";
+    $("groupBox").hidden = !g; $("nameLab").textContent = g ? "Name of the person submitting *" : "Your name *";
   }));
-
   let videoFile = null, stream = null, rec = null, chunks = [], facing = "user", tick = null;
-  const MAX = 60;
   const showPreview = (file) => {
     videoFile = file;
-    $("stage").hidden = false; $("live").hidden = true; $("preview").hidden = false;
-    $("preview").src = URL.createObjectURL(file);
-    $("stopBtn").hidden = true; $("flipBtn").hidden = true; $("timer").hidden = true; $("redoBtn").hidden = false;
-    $("pick").hidden = true; $("tips").hidden = true;
+    $("stage").hidden = false; $("live").hidden = true; $("preview").hidden = false; $("preview").src = URL.createObjectURL(file);
+    $("stopBtn").hidden = true; $("flipBtn").hidden = true; $("timer").hidden = true; $("redoBtn").hidden = false; $("pick").hidden = true; $("tips").hidden = true;
   };
   const stopStream = () => { if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; };
-  const pickType = () => {
-    for (const t of ["video/mp4;codecs=avc1,mp4a", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"])
-      if (window.MediaRecorder && MediaRecorder.isTypeSupported(t)) return t;
-    return "";
-  };
+  const pickType = () => { for (const t of ["video/mp4;codecs=avc1,mp4a", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"]) if (window.MediaRecorder && MediaRecorder.isTypeSupported(t)) return t; return ""; };
   async function startRecording() {
     if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) { $("vfile").click(); return; }
-    try {
-      stopStream();
-      stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: { facingMode: facing, width: { ideal: 720 }, height: { ideal: 1280 } } });
-    } catch (e) { say("Camera permission was blocked. Please allow camera and microphone, or use Upload.", true); return; }
+    try { stopStream(); stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: { facingMode: facing, width: { ideal: 720 }, height: { ideal: 1280 } } }); }
+    catch (e) { say("Camera permission was blocked. Please allow camera and microphone, or use Upload.", true); return; }
     $("live").srcObject = stream; $("live").style.transform = facing === "user" ? "scaleX(-1)" : "";
     $("stage").hidden = false; $("live").hidden = false; $("preview").hidden = true; $("pick").hidden = true; $("tips").hidden = true;
     $("stopBtn").hidden = false; $("flipBtn").hidden = false; $("redoBtn").hidden = true; $("timer").hidden = false;
-    const type = pickType();
-    chunks = [];
+    const type = pickType(); chunks = [];
     rec = new MediaRecorder(stream, { mimeType: type || undefined, videoBitsPerSecond: 1600000, audioBitsPerSecond: 96000 });
     rec.ondataavailable = e => e.data.size && chunks.push(e.data);
-    rec.onstop = () => {
-      clearInterval(tick); stopStream();
-      const mt = (rec.mimeType || type || "video/webm").split(";")[0];
-      showPreview(new File([new Blob(chunks, { type: mt })], "question." + (mt.includes("mp4") ? "mp4" : "webm"), { type: mt }));
-    };
+    rec.onstop = () => { clearInterval(tick); stopStream(); const mt = (rec.mimeType || type || "video/webm").split(";")[0];
+      showPreview(new File([new Blob(chunks, { type: mt })], "question." + (mt.includes("mp4") ? "mp4" : "webm"), { type: mt })); };
     rec.start(1000);
     const t0 = Date.now(); $("tsec").textContent = "0:00";
-    tick = setInterval(() => {
-      const s = Math.min(60, Math.floor((Date.now() - t0) / 1000));
-      $("tsec").textContent = s === 60 ? "1:00" : `0:${String(s).padStart(2, "0")}`;
-      if (s >= MAX && rec.state === "recording") rec.stop();
-    }, 250);
+    tick = setInterval(() => { const s = Math.min(60, Math.floor((Date.now() - t0) / 1000));
+      $("tsec").textContent = s === 60 ? "1:00" : `0:${String(s).padStart(2, "0")}`; if (s >= 60 && rec.state === "recording") rec.stop(); }, 250);
   }
   $("recBtn").addEventListener("click", startRecording);
   $("stopBtn").addEventListener("click", () => rec && rec.state === "recording" && rec.stop());
-  $("flipBtn").addEventListener("click", () => {
-    facing = facing === "user" ? "environment" : "user";
-    if (rec && rec.state === "recording") { rec.onstop = null; rec.stop(); clearInterval(tick); }
-    startRecording();
-  });
+  $("flipBtn").addEventListener("click", () => { facing = facing === "user" ? "environment" : "user"; if (rec && rec.state === "recording") { rec.onstop = null; rec.stop(); clearInterval(tick); } startRecording(); });
   $("redoBtn").addEventListener("click", () => { videoFile = null; $("preview").removeAttribute("src"); $("stage").hidden = true; $("pick").hidden = false; $("tips").hidden = false; });
   $("vfile").addEventListener("change", (e) => {
-    const f = e.target.files[0]; e.target.value = "";
-    if (!f) return;
+    const f = e.target.files[0]; e.target.value = ""; if (!f) return;
     if (f.size > 200 * 1024 * 1024) return say("This video is too large. Please keep it under 1 minute.", true);
     const v = document.createElement("video"); v.preload = "metadata";
-    v.onloadedmetadata = () => {
-      URL.revokeObjectURL(v.src);
-      if (isFinite(v.duration) && v.duration > 70) return say("Please keep your video under 1 minute.", true);
-      say(""); showPreview(f);
-    };
+    v.onloadedmetadata = () => { URL.revokeObjectURL(v.src); if (isFinite(v.duration) && v.duration > 70) return say("Please keep your video under 1 minute.", true); say(""); showPreview(f); };
     v.onerror = () => { say(""); showPreview(f); };
     v.src = URL.createObjectURL(f);
   });
-
-  // optional location tag
   let geo = null;
   $("locBtn").addEventListener("click", () => {
     if (!navigator.geolocation) { $("locSt").textContent = "Location is not available on this phone."; return; }
     $("locSt").className = "st"; $("locSt").textContent = "Finding your location…";
     navigator.geolocation.getCurrentPosition(p => {
       geo = { lat: +p.coords.latitude.toFixed(5), lng: +p.coords.longitude.toFixed(5), acc: Math.round(p.coords.accuracy) };
-      $("locSt").className = "st ok"; $("locSt").textContent = "✓ Location added";
-      $("locBtn").textContent = "📍 Update location";
+      $("locSt").className = "st ok"; $("locSt").textContent = "✓ Location added"; $("locBtn").textContent = "📍 Update location";
     }, () => { geo = null; $("locSt").className = "st"; $("locSt").textContent = "Location permission was not given. That's okay, it's optional."; },
     { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
   });
-
   $("askForm").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const d = {
-      name: $("name").value.trim(), mobile: $("mobile").value.trim(), text: $("text").value.trim(),
+    const d = { name: $("name").value.trim(), mobile: $("mobile").value.trim(), text: $("text").value.trim(),
       district: $("district").value, assembly: $("assembly").value.trim(), place: $("place").value.trim(), topic: $("topic").value,
       group: document.querySelector('input[name="who"]:checked').value === "group", groupSize: $("groupSize").value,
-      lat: geo ? geo.lat : "", lng: geo ? geo.lng : "", acc: geo ? geo.acc : "", website: $("website").value,
-    };
+      feature: $("feature").checked, lat: geo ? geo.lat : "", lng: geo ? geo.lng : "", acc: geo ? geo.acc : "", website: $("website").value };
     const bad = { name: !d.name, mobile: !MOB.test(d.mobile), mobile2: $("mobile2").value !== d.mobile, district: !d.district, assembly: !d.assembly };
     Object.entries(bad).forEach(([id, b]) => $(id).classList.toggle("err-field", b));
     if (rec && rec.state === "recording") return say("Please stop the recording first.", true);
@@ -325,17 +507,15 @@
     if (!$("consent").checked) return say("Please tick the consent box.", true);
     const btn = $("send"); btn.disabled = true; say("");
     try {
-      if (videoFile) {
-        btn.textContent = "Uploading video…"; $("bar").hidden = false;
-        const up = await uploadFile(videoFile, "video", p => { $("barFill").style.width = Math.round(p * 100) + "%"; });
-        d.fid = up.fid; d.token = up.token;
-      }
+      if (videoFile) { btn.textContent = "Uploading video…"; $("bar").hidden = false;
+        const up = await uploadFile(videoFile, "video", p => { $("barFill").style.width = Math.round(p * 100) + "%"; }); d.fid = up.fid; d.token = up.token; }
       btn.textContent = "Sending…";
       const r = await fetch("/api/samvad?a=ask", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(d) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.ok) throw new Error(j.error || "failed");
-      $("ask").innerHTML = `<div class="done"><div class="tick">✓</div><h3>Thank you, ${esc(d.name)}!</h3><p>Your question has reached Arun Prabhat's team. We may call you on ${esc(d.mobile.slice(0, 2))}xxxxxx${esc(d.mobile.slice(-2))}. Answers are posted on this page every week.</p>
-        <a class="btn block" href="https://wa.me/?text=${encodeURIComponent("I just asked Arun Prabhat my question on video. Ask yours too: https://arunprabhat.space/samvad")}" target="_blank" rel="noopener">Share on WhatsApp</a>
+      $("ask").innerHTML = `<div class="done"><div class="tick">✓</div><h3>Thank you, ${esc(d.name)}!</h3>
+        <p>Your ${videoFile ? "video" : "question"} has reached Arun Prabhat's team. Once reviewed it will be pinned on the Yuva Samvad wall${d.feature && videoFile ? " with your video" : ""}, where you can follow its status. We may call you on ${esc(d.mobile.slice(0, 2))}xxxxxx${esc(d.mobile.slice(-2))}.</p>
+        <a class="btn block" href="https://wa.me/?text=${encodeURIComponent("I raised my issue with Arun Prabhat on the Yuva Samvad wall. Raise yours too: https://arunprabhat.space/samvad")}" target="_blank" rel="noopener">Share on WhatsApp</a>
         <button class="btn block ghost" onclick="location.reload()">Ask another question</button></div>`;
       $("ask").scrollIntoView({ behavior: "smooth" });
     } catch (err) {
@@ -344,71 +524,80 @@
     }
   });
 
-  // ================= ANSWERS + KARYAKARTA =================
-  let qs = [], tab = "answered";
-  const fmt = (iso) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
-  function renderWall() {
-    const list = qs.filter(q => tab === "answered" ? q.answer : !q.answer);
-    if (!list.length) { $("wall").innerHTML = `<p class="empty">${tab === "answered" ? "Arun's first answers are coming soon. Ask your question above!" : "No new questions yet. Be the first!"}</p>`; return; }
-    $("wall").innerHTML = list.map(q => `
-      <article class="qa">
-        <div class="who">${esc(q.name)}${q.group ? ` <span style="font-weight:600;color:var(--muted)">& group${q.groupSize ? " of " + esc(q.groupSize) : ""}</span>` : ""}</div>
-        <div class="meta">${[q.place, q.assembly, q.district].filter(Boolean).map(esc).join(", ")}${q.at ? " · " + fmt(q.at) : ""}</div>
-        ${q.topic ? `<span class="topic">${esc(q.topic)}</span>` : ""}
-        ${q.text ? `<p class="qtext">${esc(q.text)}</p>` : ""}
-        ${q.video ? `<video src="${videoUrl(q.video)}" controls playsinline preload="metadata"></video>` : ""}
-        ${q.answer ? `<div class="ans"><div class="lab"><img src="/join/arun.jpg" alt="">Arun Prabhat answers</div>
-          ${q.answer.video ? `<video src="${videoUrl(q.answer.video)}" controls playsinline preload="metadata"></video>` : ""}
-          ${q.answer.text ? `<p>${esc(q.answer.text)}</p>` : ""}
-          ${q.answer.link ? `<a class="btn small" style="margin-top:8px" href="${esc(q.answer.link)}" target="_blank" rel="noopener">▶ Watch the answer</a>` : ""}
-        </div>` : ""}
-      </article>`).join("");
-  }
-  $("tabs").addEventListener("click", e => {
-    const b = e.target.closest("button"); if (!b) return;
-    tab = b.dataset.t; [...$("tabs").children].forEach(x => x.classList.toggle("on", x === b)); renderWall();
-  });
-
+  // ================= karyakarta =================
   const initials = (n) => esc(n.split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase());
   const photoTag = (k, cls) => k.photo ? `<img class="${cls}" src="${fileUrl(k.photo)}" alt="${esc(k.name)}">` : `<div class="${cls} ini">${initials(k.name)}</div>`;
   function feature(k) {
-    const share = `${k.name}${k.district ? " from " + k.district : ""} is BJYM J&K's Karyakarta of the Week! 🏅 Read the story: https://arunprabhat.space/samvad#k-${k.id}`;
-    $("featCard").innerHTML = `
-      <div class="feat">
-        <div class="ribbon"><span>🏅 Karyakarta of the Week</span><span>${esc(k.week || "")}</span></div>
-        <div class="body">
-          ${photoTag(k, "ph")}
-          <h3>${esc(k.name)}</h3>
-          <div class="where">${[k.mandal && k.mandal + " Mandal", k.assembly, k.district].filter(Boolean).map(esc).join(", ")}</div>
-          ${k.role ? `<span class="role">${esc(k.role)}</span>` : ""}
-          <p class="story">${esc(k.story)}</p>
-          <div class="sign"><img src="/join/arun.jpg" alt="">Honoured by Arun Prabhat</div>
-        </div>
-      </div>
-      <a class="btn block" href="https://wa.me/?text=${encodeURIComponent(share)}" target="_blank" rel="noopener">Share on WhatsApp</a>
-`;
+    const share = `${k.name}${k.district ? " from " + k.district : ""} is BJYM J&K's Karyakarta of the Week! 🏅 https://arunprabhat.space/samvad#karyakarta`;
+    $("featCard").innerHTML = `<div class="feat"><div class="ribbon"><span>🏅 Karyakarta of the Week</span><span>${esc(k.week || "")}</span></div>
+      <div class="body">${photoTag(k, "ph")}<h3>${esc(k.name)}</h3>
+        <div class="whr">${[k.mandal && k.mandal + " Mandal", k.assembly, k.district].filter(Boolean).map(esc).join(", ")}</div>
+        ${k.role ? `<span class="role">${esc(k.role)}</span>` : ""}<p class="story">${esc(k.story)}</p>
+        <div class="sign"><img src="/join/arun.jpg" alt="">Chosen by Arun Prabhat</div></div></div>
+      <a class="btn block" href="https://wa.me/?text=${encodeURIComponent(share)}" target="_blank" rel="noopener">Share on WhatsApp</a>`;
   }
+
+  // ================= news =================
+  let news = [], nType = "";
+  const ndate = (d) => d ? new Date(d + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "";
+  function renderNews() {
+    const list = news.filter(n => !nType || n.type === nType);
+    if (!list.length) { $("newsList").innerHTML = `<p class="empty">${news.length ? "Nothing in this category yet." : "News coverage will appear here soon."}</p>`; return; }
+    $("newsList").innerHTML = list.map(n => `<article class="news" data-id="${esc(n.id)}">
+        ${n.image ? `<img class="im" src="${fileUrl(n.image)}" alt="">` : `<div class="im noim">${n.type === "TV" ? "📺" : n.type === "Digital" ? "🌐" : "🗞️"}</div>`}
+        <div><div class="src">${esc(n.source || n.type || "")} <span>· ${esc(ndate(n.date))}</span></div>
+          <h4>${esc(n.title)}</h4>${n.summary ? `<p>${esc(n.summary)}</p>` : ""}
+          <div class="acts"><button>${embedFor(n.link) ? "▶ Watch here" : n.image ? "View" : "Open"}</button>${n.link ? `<a href="${esc(n.link)}" target="_blank" rel="noopener">Original ↗</a>` : ""}</div></div>
+      </article>`).join("");
+  }
+  $("nchips").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; nType = b.dataset.t; [...$("nchips").children].forEach(x => x.classList.toggle("on", x === b)); renderNews(); });
+  function embedFor(link) {
+    if (!link) return "";
+    const yt = (link.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|live\/|embed\/))([\w-]{11})/) || [])[1];
+    if (yt) return `<div class="emb r16"><iframe src="https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`;
+    const ig = (link.match(/instagram\.com\/(?:[\w.]+\/)?(p|reel|reels|tv)\/([\w-]+)/) || []);
+    if (ig[2]) return `<div class="emb ig"><iframe src="https://www.instagram.com/${ig[1] === "reels" ? "reel" : ig[1]}/${ig[2]}/embed/captioned/" allowfullscreen scrolling="no"></iframe></div>`;
+    if (/facebook\.com|fb\.watch/.test(link)) {
+      const vid = /\/videos?\/|\/watch|\/reel\/|fb\.watch/.test(link);
+      return `<div class="emb ${vid ? "r16" : "fb"}"><iframe src="https://www.facebook.com/plugins/${vid ? "video" : "post"}.php?href=${encodeURIComponent(link)}&show_text=${vid ? "false" : "true"}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen scrolling="no"></iframe></div>`;
+    }
+    return "";
+  }
+  function openNews(n) {
+    const emb = embedFor(n.link);
+    openSheet("novid newsSheet", `<div class="info">
+      <div class="src" style="font-size:12px;font-weight:800;color:var(--accent);text-transform:uppercase">${esc(n.source || n.type)} <span style="color:var(--muted);font-weight:600;text-transform:none">· ${esc(ndate(n.date))}</span></div>
+      <h3>${esc(n.title)}</h3>
+      ${emb || (n.image ? `<img class="clip" src="${fileUrl(n.image)}" alt="" data-zoom="${esc(n.image)}">` : "")}
+      ${n.summary ? `<p style="margin:10px 0 0;font-size:14.5px;line-height:1.55">${esc(n.summary)}</p>` : ""}
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+        ${n.link ? `<a class="btn small" href="${esc(n.link)}" target="_blank" rel="noopener">${emb ? "Open original ↗" : "Read full story ↗"}</a>` : ""}
+        ${emb && n.image ? `<button class="btn small ghost" data-zoom="${esc(n.image)}">View picture</button>` : ""}
+        <a class="btn small ghost" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(n.title + (n.link ? " " + n.link : "") + " – via https://arunprabhat.space/samvad#news")}">Share on WhatsApp</a>
+      </div></div>`);
+    $("sheet").querySelectorAll("[data-zoom]").forEach(el => el.onclick = () => openSheet("img", `<img src="${fileUrl(el.dataset.zoom)}" alt="">`));
+  }
+  $("newsList").addEventListener("click", e => {
+    if (e.target.closest("a[href]")) return;
+    const card = e.target.closest(".news"); if (!card) return;
+    openNews(news.find(n => n.id === card.dataset.id));
+  });
+
+  // ================= load =================
   fetch("/api/samvad?a=wall").then(r => r.json()).then(j => {
-    qs = j.questions || []; renderWall();
+    items = j.questions || []; renderWall();
+    news = j.news || []; renderNews();
     const ks = j.karyakarta || [];
-    if (!ks.length) {
-      $("featCard").innerHTML = `<h2>Coming soon 🏅</h2><p class="note" style="margin:0">The first Karyakarta of the Week will be announced here soon. Every week Arun Prabhat personally picks one karyakarta whose work on the ground stands out.</p>`;
-    } else {
-      const want = (location.hash.match(/^#k-(.+)/) || [])[1];
-      feature(ks.find(k => k.id === want) || ks[0]);
-      if (want) setTimeout(() => $("karyakarta").scrollIntoView(), 80);
+    if (!ks.length) $("featCard").innerHTML = `<h2>Coming soon 🏅</h2><p class="note" style="margin:0">Every week Arun Prabhat personally picks one karyakarta whose work on the ground stands out. The first one will be announced here soon.</p>`;
+    else {
+      feature(ks[0]);
       if (ks.length > 1) {
         $("pastCard").hidden = false;
         $("past").innerHTML = ks.slice(1).map(k => `<div class="mini" data-id="${esc(k.id)}">${photoTag(k, "")}<b>${esc(k.name)}</b><span>${esc(k.district || "")}</span><span>${esc(k.week || "")}</span></div>`).join("");
-        $("past").addEventListener("click", e => {
-          const m = e.target.closest(".mini"); if (!m) return;
-          feature(ks.find(k => k.id === m.dataset.id)); history.replaceState(null, "", "#k-" + m.dataset.id);
-          $("karyakarta").scrollIntoView({ behavior: "smooth" });
-        });
+        $("past").addEventListener("click", e => { const m = e.target.closest(".mini"); if (!m) return; feature(ks.find(k => k.id === m.dataset.id)); $("featCard").scrollIntoView({ behavior: "smooth" }); });
       }
     }
-    if (location.hash === "#karyakarta") setTimeout(() => $("karyakarta").scrollIntoView(), 80);
-  }).catch(() => { $("wall").innerHTML = $("featCard").innerHTML = `<p class="empty">Could not load right now.</p>`; });
+  }).catch(() => { $("pins").innerHTML = `<div class="walls-empty">Could not load the wall right now.</div>`; $("newsList").innerHTML = `<p class="empty">Could not load right now.</p>`; });
 })();
 </script>
 </body>

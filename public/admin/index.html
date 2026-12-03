@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Team panel – Yuva Samvad &amp; Karyakarta</title>
+<title>Team panel – Yuva Samvad</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="/join/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -64,10 +64,12 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const TABS = [
-    ["q:pending", "Questions · new"], ["q:approved", "Questions · to answer"], ["q:answered", "Answered"], ["q:rejected", "Hidden"],
-    ["k:all", "🏅 Karyakarta of the Week"],
+    ["q:pending", "🆕 New issues"], ["q:live", "🧱 On the wall"], ["q:rejected", "Hidden"],
+    ["k:all", "🏅 Karyakarta of the Week"], ["n:all", "📰 In the News"],
   ];
-  let D = { questions: [], karyakarta: [] }, tab = "q:pending";
+  const STAGE = { received: "Received", review: "Under review", working: "Being worked on", resolved: "Resolved" };
+  const isLive = (q) => q.status === "live" || q.status === "approved" || q.status === "answered";
+  let D = { questions: [], karyakarta: [], news: [] }, tab = "q:pending";
   const fmt = (iso) => iso ? new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "";
   const wa = (m) => m ? `<a href="tel:${m}">📞 ${m}</a><a href="https://wa.me/91${m}" target="_blank" rel="noopener">WhatsApp</a>` : "";
   const weekLabel = () => { const d = new Date(); return "Week of " + d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }); };
@@ -86,9 +88,17 @@
   function alertBox(t) { const m = document.createElement("div"); m.className = "msg err"; m.textContent = t; $("list").prepend(m); setTimeout(() => m.remove(), 5000); }
 
   function render() {
-    const count = (k, s) => k === "q" ? D.questions.filter(x => x.status === s).length : D.karyakarta.filter(x => x.status === "featured").length;
+    const count = (k, s) => k === "q" ? D.questions.filter(x => s === "live" ? isLive(x) : x.status === s).length
+      : k === "k" ? D.karyakarta.filter(x => x.status === "featured").length : (D.news || []).length;
     $("tabs").innerHTML = TABS.map(([id, lab]) => { const [k, s] = id.split(":"); return `<button data-t="${id}" class="${id === tab ? "on" : ""}">${lab}<span class="n">${count(k, s)}</span></button>`; }).join("");
     const [k, s] = tab.split(":");
+    if (k === "n") {
+      $("list").innerHTML = `<h3 class="sec">Add a news item</h3>
+        <p class="note">Newspaper clipping, TV coverage or online article. Upload a photo or screenshot of the clipping and/or paste the link.</p>
+        ${nCard({ id: "new", type: "Print", date: new Date().toISOString().slice(0, 10) })}
+        <h3 class="sec">Published (${(D.news || []).length})</h3>${(D.news || []).map(nCard).join("") || `<p class="empty">Nothing yet.</p>`}`;
+      return;
+    }
     if (k === "k") {
       const live = D.karyakarta.filter(x => x.status === "featured").sort((x, y) => (y.featuredAt || "").localeCompare(x.featuredAt || ""));
       const rest = D.karyakarta.filter(x => x.status !== "featured");
@@ -99,37 +109,69 @@
         ${rest.length ? `<h3 class="sec">Drafts &amp; removed (${rest.length})</h3>${rest.map(x => kCard(x)).join("")}` : ""}`;
       return;
     }
-    const items = D.questions.filter(x => x.status === s);
+    const items = D.questions.filter(x => s === "live" ? isLive(x) : x.status === s);
     if (!items.length) { $("list").innerHTML = `<p class="empty">Nothing here.</p>`; return; }
     $("list").innerHTML = items.map(qCard).join("");
   }
   function qCard(q) {
+    const live = isLive(q), st = q.stage || "received";
     return `<article class="item" data-id="${q.id}">
-      <div>${q.fid ? `<video src="${videoUrl(q.fid)}" controls playsinline preload="metadata"></video>` : `<div class="noimg">Text question</div>`}</div>
+      <div>${q.fid ? `<video src="${videoUrl(q.fid)}" controls playsinline preload="metadata"></video>
+          <div class="meta" style="margin-top:6px">${q.feature ? "✅ Person allowed this video on the wall" : "🔒 Person asked to keep the video private"}</div>` : `<div class="noimg">Text question</div>`}</div>
       <div>
-        <h3>${esc(q.name)}${q.group ? ` <span style="font-weight:500;color:var(--muted)">& group${q.groupSize ? " of " + esc(q.groupSize) : ""}</span>` : ""}<span class="pill ${q.status}">${q.status}</span></h3>
+        <h3>${esc(q.name)}${q.group ? ` <span style="font-weight:500;color:var(--muted)">& group${q.groupSize ? " of " + esc(q.groupSize) : ""}</span>` : ""}<span class="pill ${live ? "featured" : q.status}">${live ? "on wall · " + STAGE[st] : q.status}</span></h3>
         <div class="meta">${[q.place, q.assembly && q.assembly + " (Vidhan Sabha)", q.district, q.topic].filter(Boolean).map(esc).join(" · ")} · ${fmt(q.at)}</div>
         <div class="contact">${wa(q.mobile)}${q.lat != null ? `<a href="https://www.google.com/maps?q=${q.lat},${q.lng}" target="_blank" rel="noopener">📍 Location${q.acc ? " (±" + q.acc + " m)" : ""}</a>` : ""}</div>
         ${q.text ? `<p class="txt">${esc(q.text)}</p>` : ""}
+        <div class="box">
+          <label>Issue title on the wall <span class="opt">(short, no names – e.g. "No street lights on Canal Road")</span></label>
+          <input data-f="summary" maxlength="160" value="${esc(q.summary || "")}">
+          <div class="row">
+            <div><label>Status</label><select data-f="stage">${Object.entries(STAGE).map(([k, v]) => `<option value="${k}"${k === st ? " selected" : ""}>${v}</option>`).join("")}</select></div>
+            <div><label>Who is working on it</label><input data-f="assignee" maxlength="120" value="${esc(q.assignee || "")}" placeholder="e.g. BJYM Kathua team"></div>
+          </div>
+          <label>Latest update <span class="opt">(shown publicly)</span></label>
+          <textarea data-f="update" style="min-height:60px" maxlength="400" placeholder="e.g. Raised with the PWD Executive Engineer on 5 Dec.">${esc(q.update || "")}</textarea>
+          <details${q.answerFid || q.answerLink || q.answerText ? " open" : ""}><summary style="cursor:pointer;font-weight:700;margin-top:8px">Arun's reply (optional)</summary>
+            ${q.answerFid ? `<video src="${videoUrl(q.answerFid)}" controls playsinline preload="metadata" style="max-height:240px;margin-top:6px"></video>` : ""}
+            <label>Reply video</label><input type="file" accept="video/*" data-f="ansFile">
+            <label>or link (Instagram reel / YouTube)</label><input data-f="ansLink" value="${esc(q.answerLink || "")}" placeholder="https://…">
+            <label>Written reply</label><textarea data-f="ansText" style="min-height:60px">${esc(q.answerText || "")}</textarea>
+          </details>
+          <div class="bar" hidden><i></i></div>
+        </div>
         <div class="acts">
-          ${q.status !== "approved" && q.status !== "answered" ? `<button class="btn small ok" data-a="q-approve">✓ Approve (show publicly)</button>` : ""}
-          ${q.status !== "rejected" ? `<button class="btn small bad" data-a="q-reject">Hide</button>` : ""}
+          ${live ? `<button class="btn small ok" data-a="q-save">Save changes</button><button class="btn small bad" data-a="q-reject">Take off the wall</button>`
+                 : `<button class="btn small ok" data-a="q-live">📌 Pin on the wall</button>${q.status !== "rejected" ? `<button class="btn small bad" data-a="q-reject">Hide</button>` : ""}`}
           ${q.fid ? `<a class="btn small ghost" href="${fileUrl(q.fid)}" download>Download video</a>` : ""}
           <button class="btn small bad" data-a="q-delete">Delete</button>
         </div>
-        ${q.status === "approved" || q.status === "answered" ? `<div class="box">
-          <b>Arun's answer</b>
-          <label>Answer video <span class="opt">(upload the recorded reply)</span></label>
-          ${q.answerFid ? `<video src="${videoUrl(q.answerFid)}" controls playsinline preload="metadata" style="max-height:260px"></video>` : ""}
-          <input type="file" accept="video/*" data-f="ansFile">
-          <div class="bar" hidden><i></i></div>
-          <label>or link to the answer <span class="opt">(Instagram reel / YouTube)</span></label>
-          <input data-f="ansLink" value="${esc(q.answerLink || "")}" placeholder="https://www.instagram.com/reel/…">
-          <label>Short written answer <span class="opt">(optional)</span></label>
-          <textarea data-f="ansText" style="min-height:70px">${esc(q.answerText || "")}</textarea>
-          <div class="acts"><button class="btn small ok" data-a="q-answer">${q.status === "answered" ? "Update answer" : "Publish answer"}</button></div>
-        </div>` : ""}
       </div>
+    </article>`;
+  }
+  function nCard(n) {
+    const isNew = n.id === "new";
+    return `<article class="item" data-id="${n.id}">
+      <div>${n.image ? `<img class="ph" style="aspect-ratio:3/4" src="${fileUrl(n.image)}" alt="">` : `<div class="noimg" style="aspect-ratio:3/4">No clipping image</div>`}
+        <label style="margin-top:8px">${n.image ? "Change image" : "Clipping photo / screenshot"}</label><input type="file" accept="image/*" data-f="image"></div>
+      <div><div class="box">
+        ${isNew ? `<label>1. Paste the link <span class="opt">(news article, YouTube, Instagram, Facebook, X)</span></label>
+          <div style="display:flex;gap:8px"><input data-f="plink" placeholder="https://…"><button class="btn small" data-a="n-fetch" style="flex:none">✨ Fetch details</button></div>
+          <p class="meta" style="margin:6px 0 4px">We fill in the headline, source, date, summary and preview picture for you. Check them, then Publish. No link? Just upload a paper cutting and type the headline.</p>` : ""}
+        <label>Headline *</label><input data-f="title" maxlength="200" value="${esc(n.title || "")}" placeholder="e.g. BJYM holds youth convention in Jammu">
+        <div class="row">
+          <div><label>Newspaper / channel / site</label><input data-f="source" maxlength="80" value="${esc(n.source || "")}" placeholder="e.g. Daily Excelsior"></div>
+          <div><label>Type</label><select data-f="type">${["Print", "TV", "Digital"].map(t => `<option${t === n.type ? " selected" : ""}>${t}</option>`).join("")}</select></div>
+        </div>
+        <div class="row">
+          <div><label>Date</label><input type="date" data-f="date" value="${esc(n.date || "")}"></div>
+          <div><label>Link <span class="opt">(optional)</span></label><input data-f="link" value="${esc(n.link || "")}" placeholder="https://…"></div>
+        </div>
+        <label>Short summary <span class="opt">(optional)</span></label><textarea data-f="summary" style="min-height:60px" maxlength="600">${esc(n.summary || "")}</textarea>
+        <div class="bar" hidden><i></i></div>
+      </div>
+      <div class="acts">${isNew ? `<button class="btn small ok" data-a="n-add">📰 Publish</button>`
+        : `<button class="btn small ok" data-a="n-save">Save changes</button>${n.image ? `<button class="btn small ghost" data-a="n-noimg">Remove image</button>` : ""}<button class="btn small bad" data-a="n-delete">Delete</button>`}</div></div>
     </article>`;
   }
   const distOpts = (cur) => `<option value="">Select Zila</option>` + Object.entries(DISTRICTS).map(([g, l]) =>
@@ -189,20 +231,44 @@
     if (a.endsWith("delete") && !confirm("Delete this permanently?")) return;
     b.disabled = true;
     try {
-      if (a === "q-approve") await act("q", { id, status: "approved" });
+      const qPayload = async () => {
+        const d = { summary: f("summary").value.trim(), stage: f("stage").value, assignee: f("assignee").value.trim(), update: f("update").value.trim(),
+          answerLink: f("ansLink").value.trim(), answerText: f("ansText").value.trim() };
+        const file = f("ansFile").files[0];
+        if (file) { const bar = card.querySelector(".bar"); bar.hidden = false;
+          const up = await uploadFile(file, "video", p => { bar.firstElementChild.style.width = Math.round(p * 100) + "%"; }); d.answerFid = up.fid; }
+        return d;
+      };
+      if (a === "q-live") await act("q", { id, status: "live", ...(await qPayload()) });
+      if (a === "q-save") await act("q", { id, ...(await qPayload()) });
       if (a === "q-reject") await act("q", { id, status: "rejected" });
       if (a === "q-delete") await act("q", { id, delete: true });
-      if (a === "q-answer") {
-        const payload = { id, status: "answered", answerLink: f("ansLink").value.trim(), answerText: f("ansText").value.trim() };
-        const file = f("ansFile").files[0];
-        if (file) {
-          const bar = card.querySelector(".bar"); bar.hidden = false;
-          const up = await uploadFile(file, "video", p => { bar.firstElementChild.style.width = Math.round(p * 100) + "%"; });
-          payload.answerFid = up.fid;
-        }
-        if (!file && !payload.answerLink && !payload.answerText && !D.questions.find(q => q.id === id)?.answerFid) { alertBox("Add an answer video, link or text first."); b.disabled = false; return; }
-        await act("q", payload);
+      if (a === "n-add" || a === "n-save") {
+        const d = { title: f("title").value.trim(), source: f("source").value.trim(), type: f("type").value, date: f("date").value, link: f("link").value.trim(), summary: f("summary").value.trim(), status: "published" };
+        if (!d.title) throw new Error("Please add the headline.");
+        const file = f("image").files[0];
+        if (file) { const bar = card.querySelector(".bar"); bar.hidden = false;
+          const up = await uploadFile(await shrinkPhoto(file, 2000), "photo", p => { bar.firstElementChild.style.width = Math.round(p * 100) + "%"; }); d.image = up.fid; }
+        else if (card.dataset.img) d.image = card.dataset.img;
+        await act("n", id === "new" ? d : { id, ...d });
       }
+      if (a === "n-fetch") {
+        const url = f("plink").value.trim(); if (!url) throw new Error("Paste a link first.");
+        b.textContent = "Fetching…";
+        const r = await fetch("/api/samvad?a=preview", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ url }) });
+        const j = await r.json().catch(() => ({}));
+        b.textContent = "✨ Fetch details";
+        if (!r.ok || !j.ok) throw new Error(j.error || "Could not read that link. Fill the details by hand.");
+        const pv = j.preview;
+        f("link").value = pv.link; if (pv.title) f("title").value = pv.title; if (pv.source) f("source").value = pv.source;
+        if (pv.date) f("date").value = pv.date; if (pv.summary) f("summary").value = pv.summary; f("type").value = pv.type || "Digital";
+        const left = card.firstElementChild.firstElementChild;
+        if (pv.image) { card.dataset.img = pv.image; left.outerHTML = `<img class="ph" style="aspect-ratio:3/4" src="${fileUrl(pv.image)}" alt="">`; }
+        else alertBox("Details filled. No preview picture was found on that page – upload a screenshot or paper cutting if you like.");
+        if (!pv.title) alertBox("That site didn't share its headline. Please type it in.");
+      }
+      if (a === "n-noimg") await act("n", { id, removeImage: true });
+      if (a === "n-delete") await act("n", { id, delete: true });
       if (a === "k-add-pub" || a === "k-add-draft") {
         const d = await kFields(card); d.publish = a === "k-add-pub";
         if (d.publish && !confirm(`Publish ${d.name} as this week's Karyakarta of the Week?`)) { b.disabled = false; return; }
