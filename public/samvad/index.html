@@ -92,7 +92,7 @@
 <main class="wrap">
   <nav class="jump" id="jump">
     <a href="#ask" class="on">🎥 Ask a question</a>
-    <a href="#karyakarta">🏅 Karyakarta of the Week</a>
+    <a href="#karyakarta">🏅 Karyakarta / Nominate</a>
   </nav>
 
   <!-- ================= ASK ================= -->
@@ -193,9 +193,9 @@
     <div class="grid" id="past"></div>
   </section>
 
-  <section class="card" id="nomCard">
+  <section class="card" id="nomCard" style="scroll-margin-top:72px">
     <h2>Nominate a karyakarta</h2>
-    <p class="note">Know someone who works hard without asking for credit? Tell us about them, or nominate yourself.</p>
+    <p class="note">Know someone who works hard without asking for credit? Tell us about them, or nominate yourself. <b>Arun Prabhat personally reviews every nomination and picks the Karyakarta of the Week based on their work.</b></p>
     <div class="why"><div><b>🏅</b>Featured on this page</div><div><b>📣</b>Shared on Arun's social media</div><div><b>🤝</b>Meet Arun Prabhat</div></div>
     <form id="nomForm" novalidate>
       <div class="seg">
@@ -467,13 +467,14 @@
           <div class="sign"><img src="/join/arun.jpg" alt="">Honoured by Arun Prabhat</div>
         </div>
       </div>
-      <a class="btn block" href="https://wa.me/?text=${encodeURIComponent(share)}" target="_blank" rel="noopener">Share on WhatsApp</a>`;
+      <a class="btn block" href="https://wa.me/?text=${encodeURIComponent(share)}" target="_blank" rel="noopener">Share on WhatsApp</a>
+      <a class="btn block ghost" href="#nomCard">🏅 Nominate a karyakarta for next week</a>`;
   }
   fetch("/api/samvad?a=wall").then(r => r.json()).then(j => {
     qs = j.questions || []; renderWall();
     const ks = j.karyakarta || [];
     if (!ks.length) {
-      $("featCard").innerHTML = `<h2>Coming soon 🏅</h2><p class="note" style="margin:0">The first Karyakarta of the Week will be announced here soon. Nominate a hard-working karyakarta below.</p>`;
+      $("featCard").innerHTML = `<h2>Coming soon 🏅</h2><p class="note" style="margin:0">The first Karyakarta of the Week will be announced here soon. Nominate a hard-working karyakarta below. Arun Prabhat will choose personally.</p><a class="btn block" href="#nomCard">🏅 Nominate a karyakarta</a>`;
     } else {
       const want = (location.hash.match(/^#k-(.+)/) || [])[1];
       feature(ks.find(k => k.id === want) || ks[0]);
