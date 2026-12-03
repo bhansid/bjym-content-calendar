@@ -30,7 +30,7 @@
   .left{overflow-y:auto;padding:16px 20px 30px;background:var(--bg)}
   .right{position:relative;overflow:hidden;display:flex;flex-direction:column}
   .mtabs{display:none}
-  .ltabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px}
+  .ltabs{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:14px}
   .ltabs button,.mtabs button{height:44px;border-radius:12px;border:1px solid var(--line);background:#fff;font:inherit;font-weight:800;font-size:13.5px;cursor:pointer;color:var(--ink);line-height:1.1;padding:0 4px}
   .ltabs button.on,.mtabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
   .pane[hidden]{display:none!important}
@@ -148,21 +148,36 @@
   .mini span{display:block;font-size:11.5px;color:var(--muted)}
   .left .card{margin-bottom:14px}
   /* news */
-  .nchips{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 12px}
-  .nchips button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+  .rtabs{display:flex;gap:6px;padding:10px 14px 0;background:var(--frame)}
+  .rtabs button{flex:none;height:40px;padding:0 18px;border:none;border-radius:12px 12px 0 0;font:inherit;font-weight:800;font-size:14px;cursor:pointer;background:#8a5a34;color:#f6e7d6}
+  .rtabs button.on{background:#f3ece0;color:var(--ink)}
+  .rtabs button.on[data-p=wall]{background:var(--cork);color:#fff}
+  .paper{flex:1;overflow-y:auto;background:#f3ece0;background-image:linear-gradient(rgba(0,0,0,.025) 1px,transparent 1px);background-size:100% 26px;padding:20px 24px 40px;box-shadow:inset 0 0 0 10px var(--frame),inset 0 0 0 12px #8a5a34}
+  .newshead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .newshead h2{margin:0;font-family:"Tiro Devanagari Hindi",serif;font-weight:400;font-size:32px}
+  .newshead .count{background:var(--ink);color:#fff;border-radius:99px;padding:3px 10px;font-size:12.5px;font-weight:700}
+  .newshead .sp{flex:1}
+  .nsub{color:var(--muted);font-size:13.5px;margin:4px 0 14px}
+  .nchips{display:flex;gap:6px;flex-wrap:wrap}
+  .nchips button{border:1px solid #d6cfc2;background:#fff;border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
   .nchips button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-  .news{display:grid;grid-template-columns:96px 1fr;gap:12px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:12px}
-  .news .im{width:96px;height:120px;border-radius:10px;object-fit:cover;background:var(--field);cursor:zoom-in;border:1px solid var(--line)}
-  .news .im.noim{display:flex;align-items:center;justify-content:center;font-size:34px;cursor:default}
-  .news .src{font-size:12px;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
-  .news .src span{color:var(--muted);font-weight:600;text-transform:none;letter-spacing:0}
-  .news h4{margin:4px 0 0;font-size:15.5px;line-height:1.3}
-  .news p{margin:6px 0 0;font-size:13.5px;color:#44403c;line-height:1.45}
-  .news .acts{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
-  .news .acts a,.news .acts button{font:inherit;font-size:13px;font-weight:800;color:var(--accent);background:#fff3ea;border:none;border-radius:8px;padding:5px 10px;text-decoration:none;cursor:pointer}
-
-  .news{cursor:pointer}
-  .news:hover{border-color:#f1c7a8}
+  .ngrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+  .ncard{background:#fff;border:1px solid #e3dccf;border-radius:4px;box-shadow:0 2px 0 #e3dccf,0 8px 18px rgba(60,40,20,.08);cursor:pointer;display:flex;flex-direction:column;overflow:hidden;transition:transform .15s,box-shadow .15s}
+  .ncard:hover{transform:translateY(-3px);box-shadow:0 2px 0 #e3dccf,0 14px 24px rgba(60,40,20,.14)}
+  .ncard .im{position:relative;aspect-ratio:16/10;background:#e9e2d5;overflow:hidden}
+  .ncard .im img{width:100%;height:100%;object-fit:cover;display:block}
+  .ncard .im .ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px;text-align:center;background:linear-gradient(135deg,#efe6d6,#e2d6c1);color:#5b4636}
+  .ncard .im .ph b{font-family:"Tiro Devanagari Hindi",serif;font-weight:400;font-size:21px;line-height:1.1}
+  .ncard .im .ph span{font-size:28px}
+  .ncard .im .typ{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;font-weight:800;border-radius:99px;padding:3px 8px;text-transform:uppercase;letter-spacing:.04em}
+  .ncard .im .pl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+  .ncard .im .pl i{width:50px;height:50px;border-radius:50%;background:rgba(0,0,0,.6);border:2px solid #fff;display:flex;align-items:center;justify-content:center}
+  .ncard .im .pl i::after{content:"";border-left:16px solid #fff;border-top:10px solid transparent;border-bottom:10px solid transparent;margin-left:4px}
+  .ncard .bd{padding:11px 13px 13px;display:flex;flex-direction:column;gap:5px;flex:1}
+  .ncard .src{font-size:11.5px;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+  .ncard .src span{color:var(--muted);font-weight:600;text-transform:none;letter-spacing:0}
+  .ncard h4{margin:0;font-family:Georgia,"Tiro Devanagari Hindi",serif;font-size:16.5px;line-height:1.28}
+  .ncard p{margin:0;font-size:13px;color:#57534e;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
   .emb{position:relative;width:100%;margin-top:12px;border-radius:12px;overflow:hidden;background:#000}
   .emb iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
   .emb.r16{aspect-ratio:16/9}
@@ -172,15 +187,24 @@
   .sheet.newsSheet{max-width:640px}
   /* ---------- phone ---------- */
   @media (max-width:959px){
-    .layout{display:block;height:auto}
+    html,body{height:100%}
+    body{height:100dvh;display:flex;flex-direction:column;overflow:hidden;min-height:0}
+    .topbar{flex:none;height:54px;padding:7px 14px}
+    .topbar img{width:36px;height:36px}
+    .layout{display:block;height:auto;flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
     .left{overflow:visible;padding:12px 14px 30px}
-    .ltabs{display:none}
-    .mtabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;position:sticky;top:0;z-index:20;padding:8px 8px;background:rgba(245,243,239,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
-    .mtabs button{height:46px;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
-    .mtabs button span{font-size:17px}
-    .right[hidden],.left[hidden]{display:none!important}
+    .ltabs,.rtabs{display:none}
+    .mtabs{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px 10px 10px;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 4px 10px rgba(0,0,0,.06);z-index:20}
+    .mtabs button{height:52px;font-size:13px;display:flex;align-items:center;justify-content:center;gap:7px;text-align:left;padding:0 8px;line-height:1.15}
+    .mtabs button span{font-size:20px}
+    .right[hidden],.left[hidden],.paper[hidden],.wall[hidden]{display:none!important}
     .right{display:block}
-    .wall{min-height:calc(100vh - 122px);padding:18px 12px 90px;box-shadow:inset 0 0 0 6px var(--frame),inset 0 0 0 7px #8a5a34,inset 0 0 30px rgba(0,0,0,.35)}
+    .paper{min-height:100%;padding:16px 12px 40px;box-shadow:inset 0 0 0 6px var(--frame),inset 0 0 0 7px #8a5a34}
+    .newshead h2{font-size:26px}
+    .ngrid{grid-template-columns:1fr 1fr;gap:12px}
+    .ncard h4{font-size:14.5px}
+    .ncard p{display:none}
+    .wall{min-height:100%;padding:18px 12px 90px;box-shadow:inset 0 0 0 6px var(--frame),inset 0 0 0 7px #8a5a34,inset 0 0 30px rgba(0,0,0,.35)}
     .wallhead h2{font-size:24px}
     .pins{columns:2 140px;column-gap:14px}
     .pin{margin-bottom:14px}
@@ -205,20 +229,19 @@
 </header>
 
 <nav class="mtabs" id="mtabs">
-  <button data-p="wall" class="on"><span>🧱</span>Wall</button>
-  <button data-p="ask"><span>🎥</span>Ask</button>
-  <button data-p="kk"><span>🏅</span>Karyakarta</button>
+  <button data-p="wall" class="on"><span>🧱</span>Yuva Samvad Wall</button>
   <button data-p="news"><span>📰</span>In the News</button>
+  <button data-p="ask"><span>🎥</span>Ask a question</button>
+  <button data-p="kk"><span>🏅</span>Karyakarta of the Week</button>
 </nav>
 
-<div class="layout">
+<div class="layout" id="layout">
   <!-- ============ LEFT 40% ============ -->
   <aside class="left" id="left">
     <div class="intro"><img src="/join/arun.jpg" alt=""><p><b>Your voice, on the wall.</b>Raise an issue or ask a question on video. The team tracks every one until it's done, and Arun answers personally.</p></div>
     <div class="ltabs" id="ltabs">
       <button data-p="ask" class="on">🎥 Ask a question</button>
       <button data-p="kk">🏅 Karyakarta of the Week</button>
-      <button data-p="news">📰 In the News</button>
     </div>
 
     <!-- ASK -->
@@ -309,19 +332,18 @@
       </section>
     </div>
 
-    <!-- NEWS -->
-    <div class="pane" id="p-news" hidden>
-      <h2 style="margin:2px 0 4px;font-size:19px">In the News</h2>
-      <p class="note">Newspaper clippings, TV coverage and articles about Arun Prabhat and BJYM Jammu &amp; Kashmir.</p>
-      <div class="nchips" id="nchips"><button data-t="" class="on">All</button><button data-t="Print">🗞️ Print</button><button data-t="TV">📺 TV</button><button data-t="Digital">🌐 Digital</button></div>
-      <div id="newsList"><p class="empty">Loading…</p></div>
-    </div>
-
     <footer>Arun Prabhat · <a href="/join/">Join</a></footer>
   </aside>
 
   <!-- ============ RIGHT 60%: THE WALL ============ -->
   <main class="right" id="right">
+    <div class="rtabs" id="rtabs"><button data-p="wall" class="on">🧱 Yuva Samvad Wall</button><button data-p="news">📰 In the News</button></div>
+    <div class="paper" id="newsBox" hidden>
+      <div class="newshead"><h2>In the News</h2><span class="count" id="ncount"></span><span class="sp"></span>
+        <div class="nchips" id="nchips"><button data-t="" class="on">All</button><button data-t="Print">🗞️ Print</button><button data-t="TV">📺 TV / Video</button><button data-t="Digital">🌐 Online</button></div></div>
+      <p class="nsub">Coverage of Arun Prabhat and BJYM Jammu &amp; Kashmir by newspapers, news agencies and channels.</p>
+      <div class="ngrid" id="newsList"><p class="empty">Loading…</p></div>
+    </div>
     <div class="wall" id="wallBox">
       <div class="wallhead">
         <h2>Yuva Samvad Wall</h2><span class="count" id="count"></span>
@@ -356,25 +378,31 @@
   fillDistricts($("district")); fillDistricts($("fdist"));
 
   // ================= tabs =================
+  // Computer: the big right area shows the Wall or In the News; the left 40% shows Ask or Karyakarta.
+  // Phone: four buttons on top, one section at a time below them.
+  const RIGHT = ["wall", "news"];
   const fromHash = { "#karyakarta": "kk", "#ask": "ask", "#news": "news", "#wall": "wall" }[location.hash];
-  let pane = fromHash || (isPhone() ? "wall" : "ask");
-  let lastLeft = pane === "wall" ? "ask" : pane;
+  let pane = fromHash || "wall", rightView = RIGHT.includes(pane) ? pane : "wall", leftView = RIGHT.includes(pane) ? "ask" : pane;
   function show(p) {
-    pane = p; if (p !== "wall") lastLeft = p;
+    pane = p;
+    if (RIGHT.includes(p)) rightView = p; else leftView = p;
     const m = isPhone();
-    const leftPane = p === "wall" ? lastLeft : p;
-    ["ask", "kk", "news"].forEach(x => $("p-" + x).hidden = leftPane !== x);
-    $("left").hidden = m && p === "wall";
-    $("right").hidden = m && p !== "wall";
+    $("p-ask").hidden = leftView !== "ask"; $("p-kk").hidden = leftView !== "kk";
+    $("wallBox").hidden = rightView !== "wall"; $("newsBox").hidden = rightView !== "news";
+    $("left").hidden = m && RIGHT.includes(p);
+    $("right").hidden = m && !RIGHT.includes(p);
     $("fab").hidden = !(m && p === "wall");
     [...$("mtabs").children].forEach(b => b.classList.toggle("on", b.dataset.p === p));
-    [...$("ltabs").children].forEach(b => b.classList.toggle("on", b.dataset.p === leftPane));
+    [...$("ltabs").children].forEach(b => b.classList.toggle("on", b.dataset.p === leftView));
+    [...$("rtabs").children].forEach(b => b.classList.toggle("on", b.dataset.p === rightView));
+    if (history.replaceState) history.replaceState(null, "", "#" + ({ kk: "karyakarta" }[p] || p));
   }
-  $("mtabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { show(b.dataset.p); window.scrollTo(0, 0); } });
+  const top0 = () => { if (isPhone()) $("layout").scrollTop = 0; };
+  $("mtabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { show(b.dataset.p); top0(); } });
   $("ltabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { show(b.dataset.p); $("left").scrollTop = 0; } });
-  $("fab").addEventListener("click", () => { show("ask"); window.scrollTo(0, 0); });
+  $("rtabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) show(b.dataset.p); });
+  $("fab").addEventListener("click", () => { show("ask"); top0(); });
   addEventListener("resize", () => show(pane));
-  show(pane);
 
   // ================= modal =================
   function openSheet(cls, html) {
@@ -540,15 +568,21 @@
   // ================= news =================
   let news = [], nType = "";
   const ndate = (d) => d ? new Date(d + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "";
+  const ICON = { TV: "📺", Digital: "🌐", Print: "🗞️" };
+  const TYPE = { TV: "TV / Video", Digital: "Online", Print: "Print" };
   function renderNews() {
     const list = news.filter(n => !nType || n.type === nType);
+    $("ncount").textContent = `${news.length} stor${news.length === 1 ? "y" : "ies"}`;
     if (!list.length) { $("newsList").innerHTML = `<p class="empty">${news.length ? "Nothing in this category yet." : "News coverage will appear here soon."}</p>`; return; }
-    $("newsList").innerHTML = list.map(n => `<article class="news" data-id="${esc(n.id)}">
-        ${n.image ? `<img class="im" src="${fileUrl(n.image)}" alt="">` : `<div class="im noim">${n.type === "TV" ? "📺" : n.type === "Digital" ? "🌐" : "🗞️"}</div>`}
-        <div><div class="src">${esc(n.source || n.type || "")} <span>· ${esc(ndate(n.date))}</span></div>
-          <h4>${esc(n.title)}</h4>${n.summary ? `<p>${esc(n.summary)}</p>` : ""}
-          <div class="acts"><button>${embedFor(n.link) ? "▶ Watch here" : n.image ? "View" : "Open"}</button>${n.link ? `<a href="${esc(n.link)}" target="_blank" rel="noopener">Original ↗</a>` : ""}</div></div>
-      </article>`).join("");
+    $("newsList").innerHTML = list.map(n => {
+      const vid = !!embedFor(n.link);
+      return `<article class="ncard" data-id="${esc(n.id)}">
+        <div class="im">${n.image ? `<img src="${fileUrl(n.image)}" alt="" loading="lazy">` : `<div class="ph"><span>${ICON[n.type] || "🗞️"}</span><b>${esc(n.source || "News")}</b></div>`}
+          <span class="typ">${TYPE[n.type] || "News"}</span>${vid ? `<div class="pl"><i></i></div>` : ""}</div>
+        <div class="bd"><div class="src">${esc(n.source || "")} <span>${n.date ? "· " + esc(ndate(n.date)) : ""}</span></div>
+          <h4>${esc(n.title)}</h4>${n.summary ? `<p>${esc(n.summary)}</p>` : ""}</div>
+      </article>`;
+    }).join("");
   }
   $("nchips").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; nType = b.dataset.t; [...$("nchips").children].forEach(x => x.classList.toggle("on", x === b)); renderNews(); });
   function embedFor(link) {
@@ -579,9 +613,11 @@
   }
   $("newsList").addEventListener("click", e => {
     if (e.target.closest("a[href]")) return;
-    const card = e.target.closest(".news"); if (!card) return;
+    const card = e.target.closest(".ncard"); if (!card) return;
     openNews(news.find(n => n.id === card.dataset.id));
   });
+
+  show(pane);
 
   // ================= load =================
   fetch("/api/samvad?a=wall").then(r => r.json()).then(j => {

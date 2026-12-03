@@ -171,7 +171,7 @@
         <div class="bar" hidden><i></i></div>
       </div>
       <div class="acts">${isNew ? `<button class="btn small ok" data-a="n-add">📰 Publish</button>`
-        : `<button class="btn small ok" data-a="n-save">Save changes</button>${n.image ? `<button class="btn small ghost" data-a="n-noimg">Remove image</button>` : ""}<button class="btn small bad" data-a="n-delete">Delete</button>`}</div></div>
+        : `<button class="btn small ok" data-a="n-save">Save changes</button>${n.link ? `<button class="btn small ghost" data-a="n-refresh">🔄 Re-fetch picture &amp; date</button>` : ""}${n.image ? `<button class="btn small ghost" data-a="n-noimg">Remove image</button>` : ""}<button class="btn small bad" data-a="n-delete">Delete</button>`}</div></div>
     </article>`;
   }
   const distOpts = (cur) => `<option value="">Select Zila</option>` + Object.entries(DISTRICTS).map(([g, l]) =>
@@ -267,6 +267,7 @@
         else alertBox("Details filled. No preview picture was found on that page – upload a screenshot or paper cutting if you like.");
         if (!pv.title) alertBox("That site didn't share its headline. Please type it in.");
       }
+      if (a === "n-refresh") { b.textContent = "Fetching…"; await act("n", { id, refresh: true }); }
       if (a === "n-noimg") await act("n", { id, removeImage: true });
       if (a === "n-delete") await act("n", { id, delete: true });
       if (a === "k-add-pub" || a === "k-add-draft") {

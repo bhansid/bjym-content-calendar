@@ -4,6 +4,7 @@
 import { getStore } from "@netlify/blobs";
 import { createHmac, randomBytes } from "node:crypto";
 import { env, listDocs, mutate, readSession } from "../lib/core.mjs";
+import { NEWS_SEED } from "../lib/news-seed.mjs";
 
 const CHUNK = 4 * 1024 * 1024;
 const LIMITS = { video: 200 * 1024 * 1024, photo: 12 * 1024 * 1024 };
@@ -127,7 +128,40 @@ async function linkPreview(url) {
   return out;
 }
 
-export default async (req) => {
+// First run: load the starting news list. Afterwards, fill missing pictures/dates from each link in the background.
+async function ensureNewsSeed() {
+  const flags = await listDocs("flags");
+  if (flags.some(f => f.id === "newsSeeded")) return;
+  let first = false;
+  await mutate("flags", docs => { if (!docs.newsSeeded) { docs.newsSeeded = { at: new Date().toISOString() }; first = true; } });
+  if (!first) return;
+  const base = Date.now();
+  await mutate("news", docs => {
+    NEWS_SEED.forEach((n, i) => { docs["seed" + i] = { ...n, image: "", status: "published", needsPreview: true, tries: 0, at: new Date(base - i * 1000).toISOString() }; });
+  });
+}
+async function fillPreviews(limit = 3) {
+  const todo = (await listDocs("news")).filter(({ data }) => data.needsPreview && (data.tries || 0) < 3 && data.link).slice(0, limit);
+  await Promise.all(todo.map(async ({ id, data }) => {
+    let pv = null;
+    try { pv = await Promise.race([linkPreview(data.link), new Promise(r => setTimeout(() => r(null), 12000))]); } catch (_) {}
+    await mutate("news", docs => {
+      const n = docs[id]; if (!n) return;
+      n.tries = (n.tries || 0) + 1;
+      if (pv) {
+        if (pv.image && (!n.image || n.force)) n.image = pv.image;
+        if (pv.date && (!n.date || n.force)) n.date = pv.date;
+        if (!n.title && pv.title) n.title = pv.title;
+        if (!n.summary && pv.summary) n.summary = pv.summary;
+      }
+      n.force = false;
+      if ((n.image && n.date) || n.tries >= 3) n.needsPreview = false;
+    });
+    if (pv?.image) await setPublic(pv.image, true);
+  }));
+}
+
+export default async (req, context) => {
   const url = new URL(req.url);
   const a = url.searchParams.get("a") || "";
   const admin = readSession(req) === "editor";
@@ -193,6 +227,7 @@ export default async (req) => {
         return json({ ok: true });
       }
       case "wall": {
+        await ensureNewsSeed();
         const qs = (await listDocs("samvad")).map(({ id, data }) => ({ id, ...data }))
           .filter(LIVE).sort((x, y) => (y.updatedAt || y.at).localeCompare(x.updatedAt || x.at)).slice(0, 120).map(pub);
         const ks = (await listDocs("karyakarta")).map(({ id, data }) => ({ id, ...data }))
@@ -200,6 +235,8 @@ export default async (req) => {
         const ns = (await listDocs("news")).map(({ id, data }) => ({ id, ...data })).filter(n => n.status === "published")
           .sort((x, y) => (y.date || "").localeCompare(x.date || "") || y.at.localeCompare(x.at))
           .map(n => ({ id: n.id, title: n.title, source: n.source, type: n.type, date: n.date, link: n.link, summary: n.summary, image: n.image || "" }));
+        const pending = (await listDocs("news")).some(({ data }) => data.needsPreview && (data.tries || 0) < 3);
+        if (pending && context?.waitUntil) context.waitUntil(fillPreviews(3).catch(e => console.error("previews", e)));
         return json({ ok: true, questions: qs, karyakarta: ks, news: ns }, 200, { "cache-control": "public, max-age=15" });
       }
 
@@ -208,6 +245,7 @@ export default async (req) => {
         if (!admin) return fail("login", 401);
         const qs = (await listDocs("samvad")).map(({ id, data }) => ({ id, ...data })).sort((x, y) => y.at.localeCompare(x.at));
         const ks = (await listDocs("karyakarta")).map(({ id, data }) => ({ id, ...data })).sort((x, y) => y.at.localeCompare(x.at));
+        await ensureNewsSeed();
         const ns = (await listDocs("news")).map(({ id, data }) => ({ id, ...data })).sort((x, y) => (y.date || "").localeCompare(x.date || "") || y.at.localeCompare(x.at));
         return json({ ok: true, questions: qs, karyakarta: ks, news: ns });
       }
@@ -228,6 +266,7 @@ export default async (req) => {
           if ("link" in d) { const l = clip(d.link, 400); n.link = /^https?:\/\//i.test(l) ? l : ""; }
           if ("image" in d && FID.test(d.image || "")) n.image = d.image;
           if (d.removeImage) n.image = "";
+          if (d.refresh) { n.needsPreview = true; n.tries = 0; n.force = true; }
           if (["published", "draft"].includes(d.status)) n.status = d.status;
         };
         let item, id = d.id;
@@ -245,6 +284,7 @@ export default async (req) => {
           if (!item) return fail("not found", 404);
         }
         if (item.image) await setPublic(item.image, !item.deleted && item.status === "published");
+        if (d.refresh) await fillPreviews(1);
         return json({ ok: true, id });
       }
       case "q": {
