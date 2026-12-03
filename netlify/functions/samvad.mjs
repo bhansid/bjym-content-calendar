@@ -129,23 +129,6 @@ export default async (req) => {
         await mutate("samvad", docs => { docs[id] = q; });
         return json({ ok: true });
       }
-      case "nominate": {
-        if (req.method !== "POST") return fail("method", 405);
-        const d = await body();
-        if (d.website) return json({ ok: true });
-        const k = {
-          name: clip(d.name, 80), mobile: clip(d.mobile, 10).replace(/\D/g, ""), district: clip(d.district, 40),
-          assembly: clip(d.assembly, 80), mandal: clip(d.mandal, 80), role: clip(d.role, 100), story: clip(d.story, 1500),
-          photo: FID.test(d.photo || "") ? d.photo : "", by: clip(d.by, 80), byMobile: clip(d.byMobile, 10).replace(/\D/g, ""),
-          self: !!d.self, status: "pending", at: new Date().toISOString(),
-        };
-        if (!k.name || !/^[6-9]\d{9}$/.test(k.mobile) || !k.district || !k.assembly) return fail("Please fill the karyakarta's name, mobile number, Zila and Vidhan Sabha");
-        if (k.story.length < 30) return fail("Please write at least a few lines about their work");
-        if (k.photo) { const m = await meta(k.photo); if (!m?.done || m.kind !== "photo" || d.photoToken !== tok(k.photo)) return fail("Photo upload not finished"); }
-        const id = newId();
-        await mutate("karyakarta", docs => { docs[id] = k; });
-        return json({ ok: true });
-      }
       case "wall": {
         const qs = (await listDocs("samvad")).map(({ id, data }) => ({ id, ...data }))
           .filter(q => q.status === "approved" || q.status === "answered")
@@ -182,6 +165,23 @@ export default async (req) => {
         if (item.answerFid) await setPublic(item.answerFid, show && item.status === "answered");
         return json({ ok: true });
       }
+      case "kadd": {
+        if (!admin) return fail("login", 401);
+        const d = await body();
+        const k = {
+          name: clip(d.name, 80), mobile: clip(d.mobile, 10).replace(/\D/g, ""), district: clip(d.district, 40),
+          assembly: clip(d.assembly, 80), mandal: clip(d.mandal, 80), role: clip(d.role, 100), story: clip(d.story, 1500),
+          photo: FID.test(d.photo || "") ? d.photo : "", week: clip(d.week, 40),
+          status: d.publish ? "featured" : "draft", at: new Date().toISOString(),
+        };
+        if (d.publish) k.featuredAt = k.at;
+        if (!k.name || !k.district || !k.story) return fail("Name, Zila and the story are needed");
+        if (k.photo) { const m = await meta(k.photo); if (!m?.done || m.kind !== "photo") return fail("Photo upload not finished"); }
+        const id = newId();
+        await mutate("karyakarta", docs => { docs[id] = k; });
+        if (k.photo) await setPublic(k.photo, k.status === "featured");
+        return json({ ok: true, id });
+      }
       case "k": {
         if (!admin) return fail("login", 401);
         const d = await body();
@@ -189,7 +189,10 @@ export default async (req) => {
         await mutate("karyakarta", docs => {
           const k = docs[d.id]; if (!k) return;
           if (d.delete) { item = { ...k, deleted: true }; delete docs[d.id]; return; }
-          if (["pending", "shortlisted", "featured", "rejected"].includes(d.status)) {
+          for (const [f, n] of [["name", 80], ["mobile", 10], ["district", 40], ["assembly", 80], ["mandal", 80], ["role", 100], ["story", 1500]])
+            if (f in d) k[f] = clip(d[f], n);
+          if ("photo" in d && FID.test(d.photo || "")) k.photo = d.photo;
+          if (["draft", "featured", "removed", "pending", "shortlisted", "rejected"].includes(d.status)) {
             if (d.status === "featured" && k.status !== "featured") k.featuredAt = new Date().toISOString();
             k.status = d.status;
           }

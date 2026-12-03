@@ -39,6 +39,9 @@
   .btn.ok{background:#15803d}.btn.ok:hover{background:#166534}
   .btn.bad{background:#fff;color:#b91c1c;border:1.5px solid #fecaca}
   .login{max-width:360px;margin:40px auto}
+  .sec{margin:18px 0 6px;font-size:16px}
+  .box .row{gap:10px}
+  .box select{background-color:#fff;padding:9px 11px;font-size:14px}
   @media (max-width:640px){ .item{grid-template-columns:1fr} .item video{max-height:60vh} }
 </style>
 </head>
@@ -62,7 +65,7 @@
   const $ = (id) => document.getElementById(id);
   const TABS = [
     ["q:pending", "Questions · new"], ["q:approved", "Questions · to answer"], ["q:answered", "Answered"], ["q:rejected", "Hidden"],
-    ["k:pending", "Nominations · new"], ["k:shortlisted", "Shortlisted"], ["k:featured", "Featured"], ["k:rejected", "Not selected"],
+    ["k:all", "🏅 Karyakarta of the Week"],
   ];
   let D = { questions: [], karyakarta: [] }, tab = "q:pending";
   const fmt = (iso) => iso ? new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "";
@@ -83,12 +86,22 @@
   function alertBox(t) { const m = document.createElement("div"); m.className = "msg err"; m.textContent = t; $("list").prepend(m); setTimeout(() => m.remove(), 5000); }
 
   function render() {
-    const count = (k, s) => (k === "q" ? D.questions : D.karyakarta).filter(x => x.status === s).length;
+    const count = (k, s) => k === "q" ? D.questions.filter(x => x.status === s).length : D.karyakarta.filter(x => x.status === "featured").length;
     $("tabs").innerHTML = TABS.map(([id, lab]) => { const [k, s] = id.split(":"); return `<button data-t="${id}" class="${id === tab ? "on" : ""}">${lab}<span class="n">${count(k, s)}</span></button>`; }).join("");
     const [k, s] = tab.split(":");
-    const items = (k === "q" ? D.questions : D.karyakarta).filter(x => x.status === s);
+    if (k === "k") {
+      const live = D.karyakarta.filter(x => x.status === "featured").sort((x, y) => (y.featuredAt || "").localeCompare(x.featuredAt || ""));
+      const rest = D.karyakarta.filter(x => x.status !== "featured");
+      $("list").innerHTML = `<h3 class="sec">Add this week's karyakarta</h3>
+        <p class="note">Arun Prabhat picks the karyakarta after checking their work. Fill in the details and publish. The newest one shows on the page as Karyakarta of the Week; earlier ones move to the Hall of fame.</p>
+        ${kCard({ id: "new", status: "new" })}
+        <h3 class="sec">On the page now (${live.length})</h3>${live.length ? live.map((x, i) => kCard(x, i === 0)).join("") : `<p class="empty">Nobody published yet.</p>`}
+        ${rest.length ? `<h3 class="sec">Drafts &amp; removed (${rest.length})</h3>${rest.map(x => kCard(x)).join("")}` : ""}`;
+      return;
+    }
+    const items = D.questions.filter(x => x.status === s);
     if (!items.length) { $("list").innerHTML = `<p class="empty">Nothing here.</p>`; return; }
-    $("list").innerHTML = items.map(k === "q" ? qCard : kCard).join("");
+    $("list").innerHTML = items.map(qCard).join("");
   }
   function qCard(q) {
     return `<article class="item" data-id="${q.id}">
@@ -119,30 +132,55 @@
       </div>
     </article>`;
   }
-  function kCard(k) {
+  const distOpts = (cur) => `<option value="">Select Zila</option>` + Object.entries(DISTRICTS).map(([g, l]) =>
+    `<optgroup label="${g}">${l.map(d => `<option${d === cur ? " selected" : ""}>${d}</option>`).join("")}</optgroup>`).join("");
+  function kCard(k, current) {
+    const isNew = k.id === "new";
+    const status = isNew ? "" : k.status === "featured" ? (current ? "this week" : "hall of fame") : (k.status === "draft" ? "draft" : "not on page");
     return `<article class="item" data-id="${k.id}">
-      <div>${k.photo ? `<img class="ph" src="${fileUrl(k.photo)}" alt="">` : `<div class="noimg">No photo</div>`}</div>
       <div>
-        <h3>${esc(k.name)}<span class="pill ${k.status}">${k.status}</span></h3>
-        <div class="meta">${[k.role, k.mandal && k.mandal + " Mandal", k.assembly && k.assembly + " (Vidhan Sabha)", k.district].filter(Boolean).map(esc).join(" · ")} · ${fmt(k.at)}</div>
-        <div class="contact">${wa(k.mobile)}</div>
-        <div class="meta">${k.self ? "Self-nominated" : `Nominated by ${esc(k.by || "—")} ${k.byMobile ? "(" + esc(k.byMobile) + ")" : ""}`}</div>
-        <p class="txt">${esc(k.story)}</p>
+        ${k.photo ? `<img class="ph" src="${fileUrl(k.photo)}" alt="">` : `<div class="noimg">No photo</div>`}
+        <label style="margin-top:8px">${k.photo ? "Change photo" : "Photo"}</label><input type="file" accept="image/*" data-f="photo">
+      </div>
+      <div>
+        ${isNew ? "" : `<h3>${esc(k.name)}<span class="pill ${k.status === "featured" ? "featured" : "pending"}">${status}</span></h3>
+          <div class="meta">${k.featuredAt ? "Published " + fmt(k.featuredAt) : "Added " + fmt(k.at)}</div>
+          <div class="contact">${wa(k.mobile)}</div>`}
         <div class="box">
-          <label>Week label</label><input data-f="week" value="${esc(k.week || weekLabel())}">
-          <label>Story to publish <span class="opt">(edit before featuring)</span></label>
-          <textarea data-f="fstory">${esc(k.featuredStory || k.story)}</textarea>
+          <div class="row"><div><label>Name *</label><input data-f="name" value="${esc(k.name || "")}" maxlength="80"></div>
+            <div><label>Mobile <span class="opt">(not shown publicly)</span></label><input data-f="mobile" value="${esc(k.mobile || "")}" maxlength="10" inputmode="numeric"></div></div>
+          <div class="row"><div><label>Zila *</label><select data-f="district">${distOpts(k.district)}</select></div>
+            <div><label>Vidhan Sabha</label><input data-f="assembly" value="${esc(k.assembly || "")}" maxlength="80"></div></div>
+          <div class="row"><div><label>Mandal</label><input data-f="mandal" value="${esc(k.mandal || "")}" maxlength="80"></div>
+            <div><label>Responsibility</label><input data-f="role" value="${esc(k.role || "")}" maxlength="100" placeholder="e.g. Mandal Mantri, BJYM"></div></div>
+          <label>Their work (shown on the page) *</label>
+          <textarea data-f="story" maxlength="1500" placeholder="What did they do? e.g. Organised a blood donation camp with 120 donors…">${esc(k.featuredStory || k.story || "")}</textarea>
+          <label>Week label</label><input data-f="week" value="${esc(k.week || weekLabel())}" maxlength="40">
+          <div class="bar" hidden><i></i></div>
         </div>
         <div class="acts">
-          ${k.status !== "featured" ? `<button class="btn small ok" data-a="k-feature">🏅 Feature as Karyakarta of the Week</button>` : `<button class="btn small ok" data-a="k-save">Save changes</button>`}
-          ${k.status === "pending" ? `<button class="btn small ghost" data-a="k-short">Shortlist</button>` : ""}
-          ${k.status !== "rejected" ? `<button class="btn small bad" data-a="k-reject">${k.status === "featured" ? "Remove from page" : "Not selected"}</button>` : ""}
-          <button class="btn small bad" data-a="k-delete">Delete</button>
+          ${isNew ? `<button class="btn small ok" data-a="k-add-pub">🏅 Publish as Karyakarta of the Week</button><button class="btn small ghost" data-a="k-add-draft">Save as draft</button>`
+            : `${k.status === "featured" ? `<button class="btn small ok" data-a="k-save">Save changes</button><button class="btn small bad" data-a="k-remove">Remove from page</button>`
+              : `<button class="btn small ok" data-a="k-pub">🏅 Publish now</button><button class="btn small ghost" data-a="k-save">Save</button>`}
+            <button class="btn small bad" data-a="k-delete">Delete</button>`}
         </div>
       </div>
     </article>`;
   }
-
+  async function kFields(card) {
+    const f = (n) => card.querySelector(`[data-f="${n}"]`);
+    const d = { name: f("name").value.trim(), mobile: f("mobile").value.replace(/\D/g, "").slice(0, 10), district: f("district").value,
+      assembly: f("assembly").value.trim(), mandal: f("mandal").value.trim(), role: f("role").value.trim(), story: f("story").value.trim(), week: f("week").value.trim() };
+    d.featuredStory = d.story;
+    if (!d.name || !d.district || !d.story) throw new Error("Please fill the name, Zila and their work.");
+    const file = f("photo").files[0];
+    if (file) {
+      const bar = card.querySelector(".bar"); bar.hidden = false;
+      const up = await uploadFile(await shrinkPhoto(file), "photo", p => { bar.firstElementChild.style.width = Math.round(p * 100) + "%"; });
+      d.photo = up.fid;
+    }
+    return d;
+  }
   $("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; tab = b.dataset.t; render(); });
   $("list").addEventListener("click", async (e) => {
     const b = e.target.closest("button[data-a]"); if (!b) return;
@@ -165,10 +203,14 @@
         if (!file && !payload.answerLink && !payload.answerText && !D.questions.find(q => q.id === id)?.answerFid) { alertBox("Add an answer video, link or text first."); b.disabled = false; return; }
         await act("q", payload);
       }
-      if (a === "k-feature") await act("k", { id, status: "featured", week: f("week").value.trim(), featuredStory: f("fstory").value.trim() });
-      if (a === "k-save") await act("k", { id, week: f("week").value.trim(), featuredStory: f("fstory").value.trim() });
-      if (a === "k-short") await act("k", { id, status: "shortlisted", week: f("week").value.trim(), featuredStory: f("fstory").value.trim() });
-      if (a === "k-reject") await act("k", { id, status: "rejected" });
+      if (a === "k-add-pub" || a === "k-add-draft") {
+        const d = await kFields(card); d.publish = a === "k-add-pub";
+        if (d.publish && !confirm(`Publish ${d.name} as this week's Karyakarta of the Week?`)) { b.disabled = false; return; }
+        await act("kadd", d);
+      }
+      if (a === "k-save") await act("k", { id, ...(await kFields(card)) });
+      if (a === "k-pub") await act("k", { id, ...(await kFields(card)), status: "featured" });
+      if (a === "k-remove") await act("k", { id, status: "removed" });
       if (a === "k-delete") await act("k", { id, delete: true });
     } catch (err) { alertBox(err.message || "Failed"); }
     b.disabled = false;

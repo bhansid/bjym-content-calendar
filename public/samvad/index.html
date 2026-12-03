@@ -86,13 +86,13 @@
   <img class="avatar" src="/join/arun.jpg" alt="Arun Prabhat" width="96" height="96">
   <p class="kicker">Arun Prabhat</p>
   <h1>Yuva Samvad</h1>
-  <p class="sub">Ask your question on video, alone or with your group. Arun answers every week. And meet our Karyakarta of the Week.</p>
+  <p class="sub">Ask your question on video, alone or with your group. Arun answers every week. And meet the Karyakarta of the Week, chosen by Arun himself.</p>
 </header>
 
 <main class="wrap">
   <nav class="jump" id="jump">
     <a href="#ask" class="on">🎥 Ask a question</a>
-    <a href="#karyakarta">🏅 Karyakarta / Nominate</a>
+    <a href="#karyakarta">🏅 Karyakarta of the Week</a>
   </nav>
 
   <!-- ================= ASK ================= -->
@@ -193,46 +193,6 @@
     <div class="grid" id="past"></div>
   </section>
 
-  <section class="card" id="nomCard" style="scroll-margin-top:72px">
-    <h2>Nominate a karyakarta</h2>
-    <p class="note">Know someone who works hard without asking for credit? Tell us about them, or nominate yourself. <b>Arun Prabhat personally reviews every nomination and picks the Karyakarta of the Week based on their work.</b></p>
-    <div class="why"><div><b>🏅</b>Featured on this page</div><div><b>📣</b>Shared on Arun's social media</div><div><b>🤝</b>Meet Arun Prabhat</div></div>
-    <form id="nomForm" novalidate>
-      <div class="seg">
-        <label><input type="radio" name="kwho" value="other" checked><span>Someone else</span></label>
-        <label><input type="radio" name="kwho" value="self"><span>Myself</span></label>
-      </div>
-      <label for="kname" id="knameLab">Karyakarta's name *</label>
-      <input id="kname" maxlength="80">
-      <label for="kmobile" id="kmobileLab">Karyakarta's mobile * <span class="opt">(not shown publicly)</span></label>
-      <input id="kmobile" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit number">
-      <div class="row">
-        <div><label for="kdistrict">Zila (district) *</label><select id="kdistrict"><option value="">Select district</option></select></div>
-        <div><label for="kassembly">Vidhan Sabha *</label><input id="kassembly" maxlength="80" placeholder="Constituency name"></div>
-      </div>
-      <div class="row">
-        <div><label for="kmandal">Mandal</label><input id="kmandal" maxlength="80" placeholder="Mandal name"></div>
-        <div><label for="krole">Responsibility</label><input id="krole" maxlength="100" placeholder="e.g. Mandal Mantri"></div>
-      </div>
-      <label for="kstory">What did they do? *</label>
-      <textarea id="kstory" maxlength="1500" placeholder="e.g. Organised a blood donation camp with 120 donors, ran a free coaching class for 40 students, helped flood-hit families in their village…"></textarea>
-      <label>Photo <span class="opt">(clear face photo)</span></label>
-      <div class="photoPick">
-        <img id="photoPrev" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23c9bfb5' d='M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-5 0-9 2.5-9 5.5V22h18v-2.5C21 16.5 17 14 12 14z'/%3E%3C/svg%3E">
-        <label class="btn ghost small" style="margin:0" for="kphoto">Choose photo</label>
-        <input id="kphoto" type="file" accept="image/*" hidden>
-      </div>
-      <div id="byBox" class="row">
-        <div><label for="kby">Your name</label><input id="kby" maxlength="80"></div>
-        <div><label for="kbyMobile">Your mobile</label><input id="kbyMobile" type="tel" inputmode="numeric" maxlength="10"></div>
-      </div>
-      <div class="hp" aria-hidden="true"><input id="kwebsite" tabindex="-1" autocomplete="off"></div>
-      <label class="check"><input type="checkbox" id="kconsent"> The karyakarta agrees to their name, photo and story being shared publicly if selected.</label>
-      <button class="btn block" id="ksend" type="submit">Send nomination</button>
-      <div class="msg" id="kmsg" role="status" aria-live="polite"></div>
-    </form>
-  </section>
-
   <section class="card">
     <nav class="nav" style="grid-template-columns:1fr 1fr">
       <a href="/join/"><span class="ic">🤝</span>Join Arun Prabhat</a>
@@ -247,8 +207,8 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const digits = (el) => el.addEventListener("input", () => { el.value = el.value.replace(/\D/g, "").slice(0, 10); });
-  ["mobile", "mobile2", "kmobile", "kbyMobile"].forEach(id => digits($(id)));
-  fillDistricts($("district")); fillDistricts($("kdistrict"));
+  ["mobile", "mobile2"].forEach(id => digits($(id)));
+  fillDistricts($("district"));
   const MOB = /^[6-9]\d{9}$/;
   $("shareSite").href = "https://wa.me/?text=" + encodeURIComponent("Ask Arun Prabhat your question on video, and meet BJYM J&K's Karyakarta of the Week: https://arunprabhat.space/samvad");
 
@@ -384,48 +344,6 @@
     }
   });
 
-  // ================= NOMINATE =================
-  const ksay = (t, err) => { $("kmsg").textContent = t; $("kmsg").className = "msg" + (err ? " err" : ""); };
-  document.querySelectorAll('input[name="kwho"]').forEach(r => r.addEventListener("change", () => {
-    const self = document.querySelector('input[name="kwho"]:checked').value === "self";
-    $("byBox").hidden = self;
-    $("knameLab").textContent = self ? "Your name *" : "Karyakarta's name *";
-    $("kmobileLab").innerHTML = (self ? "Your mobile *" : "Karyakarta's mobile *") + ' <span class="opt">(not shown publicly)</span>';
-  }));
-  let photo = null;
-  $("kphoto").addEventListener("change", async (e) => {
-    const f = e.target.files[0]; e.target.value = ""; if (!f) return;
-    photo = await shrinkPhoto(f); $("photoPrev").src = URL.createObjectURL(photo);
-  });
-  $("nomForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const self = document.querySelector('input[name="kwho"]:checked').value === "self";
-    const d = { name: $("kname").value.trim(), mobile: $("kmobile").value.trim(), district: $("kdistrict").value, assembly: $("kassembly").value.trim(),
-      mandal: $("kmandal").value.trim(), role: $("krole").value.trim(), story: $("kstory").value.trim(), self,
-      by: self ? "" : $("kby").value.trim(), byMobile: self ? "" : $("kbyMobile").value.trim(), website: $("kwebsite").value };
-    const bad = { kname: !d.name, kmobile: !MOB.test(d.mobile), kdistrict: !d.district, kassembly: !d.assembly, kstory: d.story.length < 30 };
-    Object.entries(bad).forEach(([id, b]) => $(id).classList.toggle("err-field", b));
-    if (bad.kname) return ksay("Please enter the karyakarta's name.", true);
-    if (bad.kmobile) return ksay("Please enter a valid 10-digit mobile number.", true);
-    if (bad.kdistrict) return ksay("Please select the Zila.", true);
-    if (bad.kassembly) return ksay("Please enter the Vidhan Sabha.", true);
-    if (bad.kstory) return ksay("Please write a few lines about their work.", true);
-    if (!$("kconsent").checked) return ksay("Please tick the consent box.", true);
-    const btn = $("ksend"); btn.disabled = true; ksay("");
-    try {
-      if (photo) { btn.textContent = "Uploading photo…"; const up = await uploadFile(photo, "photo"); d.photo = up.fid; d.photoToken = up.token; }
-      btn.textContent = "Sending…";
-      const r = await fetch("/api/samvad?a=nominate", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(d) });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok || !j.ok) throw new Error(j.error || "failed");
-      $("nomCard").innerHTML = `<div class="done"><div class="tick">✓</div><h3>Nomination received!</h3><p>Thank you for recognising ${esc(d.name)}'s work. The Karyakarta of the Week is announced on this page every week.</p>
-        <a class="btn block" href="https://wa.me/?text=${encodeURIComponent("Nominate a hard-working BJYM karyakarta for Arun Prabhat's Karyakarta of the Week: https://arunprabhat.space/samvad#karyakarta")}" target="_blank" rel="noopener">Share on WhatsApp</a></div>`;
-    } catch (err) {
-      btn.disabled = false; btn.textContent = "Send nomination";
-      ksay(err.message && err.message !== "failed" ? err.message : "Sorry, it could not be sent right now. Please try again.", true);
-    }
-  });
-
   // ================= ANSWERS + KARYAKARTA =================
   let qs = [], tab = "answered";
   const fmt = (iso) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
@@ -468,20 +386,20 @@
         </div>
       </div>
       <a class="btn block" href="https://wa.me/?text=${encodeURIComponent(share)}" target="_blank" rel="noopener">Share on WhatsApp</a>
-      <a class="btn block ghost" href="#nomCard">🏅 Nominate a karyakarta for next week</a>`;
+`;
   }
   fetch("/api/samvad?a=wall").then(r => r.json()).then(j => {
     qs = j.questions || []; renderWall();
     const ks = j.karyakarta || [];
     if (!ks.length) {
-      $("featCard").innerHTML = `<h2>Coming soon 🏅</h2><p class="note" style="margin:0">The first Karyakarta of the Week will be announced here soon. Nominate a hard-working karyakarta below. Arun Prabhat will choose personally.</p><a class="btn block" href="#nomCard">🏅 Nominate a karyakarta</a>`;
+      $("featCard").innerHTML = `<h2>Coming soon 🏅</h2><p class="note" style="margin:0">The first Karyakarta of the Week will be announced here soon. Every week Arun Prabhat personally picks one karyakarta whose work on the ground stands out.</p>`;
     } else {
       const want = (location.hash.match(/^#k-(.+)/) || [])[1];
       feature(ks.find(k => k.id === want) || ks[0]);
       if (want) setTimeout(() => $("karyakarta").scrollIntoView(), 80);
       if (ks.length > 1) {
         $("pastCard").hidden = false;
-        $("past").innerHTML = ks.map(k => `<div class="mini" data-id="${esc(k.id)}">${photoTag(k, "")}<b>${esc(k.name)}</b><span>${esc(k.district || "")}</span><span>${esc(k.week || "")}</span></div>`).join("");
+        $("past").innerHTML = ks.slice(1).map(k => `<div class="mini" data-id="${esc(k.id)}">${photoTag(k, "")}<b>${esc(k.name)}</b><span>${esc(k.district || "")}</span><span>${esc(k.week || "")}</span></div>`).join("");
         $("past").addEventListener("click", e => {
           const m = e.target.closest(".mini"); if (!m) return;
           feature(ks.find(k => k.id === m.dataset.id)); history.replaceState(null, "", "#k-" + m.dataset.id);
