@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team panel – Yuva Samvad &amp; Karyakarta</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/join/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+  body{font-size:14.5px}
+  .top{background:linear-gradient(115deg,#d9612a,#e9a23b);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px}
+  .top img{width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid #fbe4d4}
+  .top b{font-size:17px}
+  .top .sp{flex:1}
+  .top a{color:#fff;font-size:13px}
+  .wrap2{max-width:860px;margin:0 auto;padding:14px}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .tabs button{height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:#fff;font:inherit;font-weight:700;font-size:13.5px;cursor:pointer}
+  .tabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .tabs .n{display:inline-block;min-width:20px;padding:0 6px;border-radius:99px;background:rgba(0,0,0,.08);margin-left:4px;font-size:12px}
+  .item{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;display:grid;grid-template-columns:220px 1fr;gap:14px}
+  .item video{aspect-ratio:9/16;max-height:380px;object-fit:contain}
+  .item .ph{width:100%;aspect-ratio:1;border-radius:14px;object-fit:cover;background:var(--field)}
+  .item .noimg{display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px;aspect-ratio:1;border-radius:14px;background:var(--field)}
+  .item h3{margin:0;font-size:17px}
+  .meta{color:var(--muted);font-size:13px;margin-top:2px}
+  .pill{display:inline-block;font-size:12px;font-weight:800;border-radius:99px;padding:2px 9px;margin-left:6px;vertical-align:middle;text-transform:uppercase}
+  .pill.pending{background:#fef3c7;color:#92400e}.pill.approved,.pill.shortlisted{background:#e0f2fe;color:#075985}
+  .pill.answered,.pill.featured{background:#dcfce7;color:#166534}.pill.rejected{background:#fee2e2;color:#991b1b}
+  .txt{margin:8px 0 0;white-space:pre-line}
+  .contact{margin-top:6px;font-size:13.5px}
+  .contact a{margin-right:10px;font-weight:700}
+  .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  .box{margin-top:10px;background:var(--field);border-radius:12px;padding:10px}
+  .box label{margin:6px 0 4px;font-size:13px}
+  .box input,.box textarea{background:#fff;padding:9px 11px;font-size:14px}
+  .btn.ok{background:#15803d}.btn.ok:hover{background:#166534}
+  .btn.bad{background:#fff;color:#b91c1c;border:1.5px solid #fecaca}
+  .login{max-width:360px;margin:40px auto}
+  @media (max-width:640px){ .item{grid-template-columns:1fr} .item video{max-height:60vh} }
+</style>
+</head>
+<body>
+<div class="top"><img src="/join/arun.jpg" alt=""><b>Team panel</b><span class="sp"></span><a href="/samvad/" target="_blank">Samvad ↗</a><a href="/karyakarta/" target="_blank">Karyakarta ↗</a></div>
+
+<section class="card login" id="login" hidden>
+  <h2>Log in</h2>
+  <p class="note">Use the editor password of the content calendar.</p>
+  <form id="loginForm"><input id="pw" type="password" placeholder="Password" autocomplete="current-password"><button class="btn block">Log in</button><div class="msg err" id="lmsg"></div></form>
+</section>
+
+<main class="wrap2" id="app" hidden>
+  <div class="tabs" id="tabs"></div>
+  <div id="list"></div>
+</main>
+
+<script src="/assets/upload.js"></script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const TABS = [
+    ["q:pending", "Questions · new"], ["q:approved", "Questions · to answer"], ["q:answered", "Answered"], ["q:rejected", "Hidden"],
+    ["k:pending", "Nominations · new"], ["k:shortlisted", "Shortlisted"], ["k:featured", "Featured"], ["k:rejected", "Not selected"],
+  ];
+  let D = { questions: [], karyakarta: [] }, tab = "q:pending";
+  const fmt = (iso) => iso ? new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "";
+  const wa = (m) => m ? `<a href="tel:${m}">📞 ${m}</a><a href="https://wa.me/91${m}" target="_blank" rel="noopener">WhatsApp</a>` : "";
+  const weekLabel = () => { const d = new Date(); return "Week of " + d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }); };
+
+  async function load() {
+    const r = await fetch("/api/samvad?a=admin");
+    if (r.status === 401) { $("login").hidden = false; $("app").hidden = true; return; }
+    D = await r.json(); $("login").hidden = true; $("app").hidden = false; render();
+  }
+  async function act(kind, payload) {
+    const r = await fetch(`/api/samvad?a=${kind}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.ok) { alertBox(j.error || "Could not save"); return false; }
+    await load(); return true;
+  }
+  function alertBox(t) { const m = document.createElement("div"); m.className = "msg err"; m.textContent = t; $("list").prepend(m); setTimeout(() => m.remove(), 5000); }
+
+  function render() {
+    const count = (k, s) => (k === "q" ? D.questions : D.karyakarta).filter(x => x.status === s).length;
+    $("tabs").innerHTML = TABS.map(([id, lab]) => { const [k, s] = id.split(":"); return `<button data-t="${id}" class="${id === tab ? "on" : ""}">${lab}<span class="n">${count(k, s)}</span></button>`; }).join("");
+    const [k, s] = tab.split(":");
+    const items = (k === "q" ? D.questions : D.karyakarta).filter(x => x.status === s);
+    if (!items.length) { $("list").innerHTML = `<p class="empty">Nothing here.</p>`; return; }
+    $("list").innerHTML = items.map(k === "q" ? qCard : kCard).join("");
+  }
+  function qCard(q) {
+    return `<article class="item" data-id="${q.id}">
+      <div>${q.fid ? `<video src="${videoUrl(q.fid)}" controls playsinline preload="metadata"></video>` : `<div class="noimg">Text question</div>`}</div>
+      <div>
+        <h3>${esc(q.name)}${q.group ? ` <span style="font-weight:500;color:var(--muted)">& group${q.groupSize ? " of " + esc(q.groupSize) : ""}</span>` : ""}<span class="pill ${q.status}">${q.status}</span></h3>
+        <div class="meta">${[q.place, q.district, q.topic].filter(Boolean).map(esc).join(" · ")} · ${fmt(q.at)}</div>
+        <div class="contact">${wa(q.mobile)}</div>
+        ${q.text ? `<p class="txt">${esc(q.text)}</p>` : ""}
+        <div class="acts">
+          ${q.status !== "approved" && q.status !== "answered" ? `<button class="btn small ok" data-a="q-approve">✓ Approve (show publicly)</button>` : ""}
+          ${q.status !== "rejected" ? `<button class="btn small bad" data-a="q-reject">Hide</button>` : ""}
+          ${q.fid ? `<a class="btn small ghost" href="${fileUrl(q.fid)}" download>Download video</a>` : ""}
+          <button class="btn small bad" data-a="q-delete">Delete</button>
+        </div>
+        ${q.status === "approved" || q.status === "answered" ? `<div class="box">
+          <b>Arun's answer</b>
+          <label>Answer video <span class="opt">(upload the recorded reply)</span></label>
+          ${q.answerFid ? `<video src="${videoUrl(q.answerFid)}" controls playsinline preload="metadata" style="max-height:260px"></video>` : ""}
+          <input type="file" accept="video/*" data-f="ansFile">
+          <div class="bar" hidden><i></i></div>
+          <label>or link to the answer <span class="opt">(Instagram reel / YouTube)</span></label>
+          <input data-f="ansLink" value="${esc(q.answerLink || "")}" placeholder="https://www.instagram.com/reel/…">
+          <label>Short written answer <span class="opt">(optional)</span></label>
+          <textarea data-f="ansText" style="min-height:70px">${esc(q.answerText || "")}</textarea>
+          <div class="acts"><button class="btn small ok" data-a="q-answer">${q.status === "answered" ? "Update answer" : "Publish answer"}</button></div>
+        </div>` : ""}
+      </div>
+    </article>`;
+  }
+  function kCard(k) {
+    return `<article class="item" data-id="${k.id}">
+      <div>${k.photo ? `<img class="ph" src="${fileUrl(k.photo)}" alt="">` : `<div class="noimg">No photo</div>`}</div>
+      <div>
+        <h3>${esc(k.name)}<span class="pill ${k.status}">${k.status}</span></h3>
+        <div class="meta">${[k.role, k.mandal && k.mandal + " Mandal", k.district].filter(Boolean).map(esc).join(" · ")} · ${fmt(k.at)}</div>
+        <div class="contact">${wa(k.mobile)}</div>
+        <div class="meta">${k.self ? "Self-nominated" : `Nominated by ${esc(k.by || "—")} ${k.byMobile ? "(" + esc(k.byMobile) + ")" : ""}`}</div>
+        <p class="txt">${esc(k.story)}</p>
+        <div class="box">
+          <label>Week label</label><input data-f="week" value="${esc(k.week || weekLabel())}">
+          <label>Story to publish <span class="opt">(edit before featuring)</span></label>
+          <textarea data-f="fstory">${esc(k.featuredStory || k.story)}</textarea>
+        </div>
+        <div class="acts">
+          ${k.status !== "featured" ? `<button class="btn small ok" data-a="k-feature">🏅 Feature as Karyakarta of the Week</button>` : `<button class="btn small ok" data-a="k-save">Save changes</button>`}
+          ${k.status === "pending" ? `<button class="btn small ghost" data-a="k-short">Shortlist</button>` : ""}
+          ${k.status !== "rejected" ? `<button class="btn small bad" data-a="k-reject">${k.status === "featured" ? "Remove from page" : "Not selected"}</button>` : ""}
+          <button class="btn small bad" data-a="k-delete">Delete</button>
+        </div>
+      </div>
+    </article>`;
+  }
+
+  $("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; tab = b.dataset.t; render(); });
+  $("list").addEventListener("click", async (e) => {
+    const b = e.target.closest("button[data-a]"); if (!b) return;
+    const card = b.closest(".item"), id = card.dataset.id, a = b.dataset.a;
+    const f = (n) => card.querySelector(`[data-f="${n}"]`);
+    if (a.endsWith("delete") && !confirm("Delete this permanently?")) return;
+    b.disabled = true;
+    try {
+      if (a === "q-approve") await act("q", { id, status: "approved" });
+      if (a === "q-reject") await act("q", { id, status: "rejected" });
+      if (a === "q-delete") await act("q", { id, delete: true });
+      if (a === "q-answer") {
+        const payload = { id, status: "answered", answerLink: f("ansLink").value.trim(), answerText: f("ansText").value.trim() };
+        const file = f("ansFile").files[0];
+        if (file) {
+          const bar = card.querySelector(".bar"); bar.hidden = false;
+          const up = await uploadFile(file, "video", p => { bar.firstElementChild.style.width = Math.round(p * 100) + "%"; });
+          payload.answerFid = up.fid;
+        }
+        if (!file && !payload.answerLink && !payload.answerText && !D.questions.find(q => q.id === id)?.answerFid) { alertBox("Add an answer video, link or text first."); b.disabled = false; return; }
+        await act("q", payload);
+      }
+      if (a === "k-feature") await act("k", { id, status: "featured", week: f("week").value.trim(), featuredStory: f("fstory").value.trim() });
+      if (a === "k-save") await act("k", { id, week: f("week").value.trim(), featuredStory: f("fstory").value.trim() });
+      if (a === "k-short") await act("k", { id, status: "shortlisted", week: f("week").value.trim(), featuredStory: f("fstory").value.trim() });
+      if (a === "k-reject") await act("k", { id, status: "rejected" });
+      if (a === "k-delete") await act("k", { id, delete: true });
+    } catch (err) { alertBox(err.message || "Failed"); }
+    b.disabled = false;
+  });
+
+  $("loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const r = await fetch("/api.php?action=login", { method: "POST", headers: { "content-type": "application/json", "x-requested-with": "calendar" }, body: JSON.stringify({ password: $("pw").value }) });
+    const j = await r.json().catch(() => ({}));
+    if (j.role !== "editor") { $("lmsg").textContent = r.ok ? "This password is view-only. Use the editor password." : (j.message || "Wrong password"); return; }
+    load();
+  });
+  load();
+})();
+</script>
+</body>
+</html>

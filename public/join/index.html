@@ -63,6 +63,10 @@
   .done .tick{width:56px;height:56px;border-radius:50%;background:#ecfdf3;color:#15803d;font-size:30px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px}
   .done h3{margin:0 0 6px;font-size:19px}
   .done p{margin:0;color:var(--muted);font-size:14.5px}
+  .navj{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .navj a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 6px;border-radius:14px;background:var(--field);border:1px solid var(--line);text-decoration:none;color:var(--ink);font-weight:700;font-size:14px;text-align:center}
+  .navj a span{font-size:22px}
+  .navj a small{font-weight:400;color:var(--muted);font-size:12px}
   footer{text-align:center;color:var(--muted);font-size:14px;padding:6px 0 26px}
   .err-field{border-color:#dc2626!important}
   @media (min-width:700px){
@@ -158,6 +162,12 @@
       </form>
     </section>
 
+    <section class="card">
+      <div class="navj">
+        <a href="/samvad/"><span>🎥</span>Yuva Samvad<small>Ask Arun on video</small></a>
+        <a href="/karyakarta/"><span>🏅</span>Karyakarta of the Week<small>Nominate someone</small></a>
+      </div>
+    </section>
     <footer>Arun Prabhat</footer>
   </main>
 
